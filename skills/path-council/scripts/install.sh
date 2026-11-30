@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# install.sh - install the path-council skill and rule in one department repo, at project scope.
+# Usage: install.sh <repo> [--vault <path>]   check; copy the skill and the rule; add the AGENTS.md section when missing; check again
+#        install.sh <repo> --check            report what is installed and what is missing; change nothing
+# Bash and coreutils only: no npm, no network. Safe to run again. Commit the result in <repo>.
+set -euo pipefail
+
+# The source is the package this script is in: running a newer clone updates the copy in <repo>.
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() { echo "usage: install.sh <repo> [--check] [--vault <path>]" >&2; exit 2; }
+
+REPO="" CHECK=0 VAULT=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --check) CHECK=1 ;;
+    --vault) [ $# -ge 2 ] || usage; VAULT="$2"; shift ;;
+    -*) usage ;;
+    *) [ -z "$REPO" ] || usage; REPO="$1" ;;
+  esac
+  shift
+done
+[ -n "$REPO" ] || usage
+[ -d "$REPO" ] || { echo "install.sh: not a directory: $REPO" >&2; exit 1; }
+REPO="$(cd "$REPO" && pwd)"
+
+SELF="$REPO/.claude/skills/path-council"
+RULES=("$REPO/.claude/rules/path-council.md" "$REPO/.agents/rules/path-council.md")
+AGENTS="$REPO/AGENTS.md"
+
+self_current() {
+  diff -rq "$SKILL_DIR" "$SELF" >/dev/null 2>&1
+}
+
+# Replaces the old copy, so a file removed from the skill is removed from the repo too.
+write_self() {
+  self_current && return
+  rm -rf "$SELF"
+  mkdir -p "$SELF"
+  cp -R "$SKILL_DIR/." "$SELF/"
+  echo "skill: $SELF"
+}
+
+# The skill loads on demand; the rule must be in context in every session.
+write_rules() {
+  local rule
+  for rule in "${RULES[@]}"; do
+    mkdir -p "$(dirname "$rule")"
+    cp -f "$SKILL_DIR/rule.md" "$rule"
+    echo "rule: $rule"
+  done
+}
+
+has_section() {
+  grep -qxF '## Path council' "$AGENTS" 2>/dev/null
+}
+
+# The department owns the section once it exists: it is never rewritten.
+write_section() {
+  if has_section; then
+    [ -z "$VAULT" ] || echo "note: $AGENTS already has the section; --vault changes nothing"
+    return
+  fi
+  {
+    [ ! -s "$AGENTS" ] || echo
+    cat <<'EOF'
+## Path council
+
+Every new task runs a council first. See `.claude/skills/path-council/SKILL.md`.
+
+EOF
+    printf 'Vault: %s\nExtra criteria: none\n' "${VAULT:-set the path of the vault here}"
+  } >> "$AGENTS"
+  echo "section: $AGENTS"
+}
+
+# Prints the state of the skill copy, each rule copy and the AGENTS.md section. Returns 1 when one is missing or outdated.
+check() {
+  local bad=0 rule
+  if self_current; then echo "installed: $SELF"; else echo "missing:   $SELF (absent or outdated)"; bad=1; fi
+  for rule in "${RULES[@]}"; do
+    if cmp -s "$SKILL_DIR/rule.md" "$rule" 2>/dev/null; then
+      echo "installed: $rule"
+    else
+      echo "missing:   $rule (absent or outdated)"; bad=1
+    fi
+  done
+  if has_section; then echo "installed: $AGENTS section 'Path council'"; else echo "missing:   $AGENTS section 'Path council'"; bad=1; fi
+  return $bad
+}
+
+if check; then
+  echo "OK. Nothing to install."
+  exit 0
+fi
+[ "$CHECK" -eq 0 ] || exit 1
+
+write_self
+write_rules
+write_section
+echo "After install:"
+check
+echo "OK. Commit the new files in $REPO."

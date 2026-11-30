@@ -155,6 +155,25 @@ missing, run `bash skills/long-term-effect/scripts/install.sh`. It needs
 missing, then copies the rule to `~/.claude/rules/` and `~/.omp/agent/rules/`.
 Run it again after the skill changes.
 
+### path-council
+
+Runs a council before a task whose path is open. A scout lists the distinct
+paths, one path worker per path researches it and writes a path journal, and a
+judge compares the journals blind and recommends one path. The department
+manager decides and starts the work. The council never decides and never does
+the task. Its journals and comparisons are kept in an Obsidian vault.
+
+- [`skills/path-council/SKILL.md`](skills/path-council/SKILL.md): the method, the briefs and the vault record
+- [`skills/path-council/rule.md`](skills/path-council/rule.md): the always-on rule
+- [`skills/path-council/lessons.md`](skills/path-council/lessons.md): lessons, added by pull request only
+- [`skills/path-council/scripts/install.sh`](skills/path-council/scripts/install.sh): the installer
+
+Setup: run `bash skills/path-council/scripts/install.sh <repo> --check` in the
+department repo to see what is installed and what is missing; it changes
+nothing. When something is missing, run
+`bash skills/path-council/scripts/install.sh <repo> --vault <path>`, then commit
+the new files in that repo. It needs Bash and coreutils only.
+
 ## Quality checks
 
 ```bash
