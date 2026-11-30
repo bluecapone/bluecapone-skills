@@ -172,10 +172,11 @@ Setup: run `bash skills/path-council/scripts/install.sh <repo> --check` in the
 department repo to see what is installed and what is missing; it changes
 nothing. When something is missing, run
 `bash skills/path-council/scripts/install.sh <repo> --vault <path>`, then commit
-the new files in that repo. It needs Bash and coreutils only.
+the new files in that repo. It needs Bash and coreutils only. In this repo the installer skips the copy, because the source is already here.
 
 ## Quality checks
 
 ```bash
 scripts/lint-skill.sh   # validates SKILL.md frontmatter (name/description) against the spec
+bash skills/path-council/scripts/install.sh . --check   # this repo's own path-council rule copies are current
 ```
