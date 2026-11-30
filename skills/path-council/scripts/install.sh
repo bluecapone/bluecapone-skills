@@ -4,7 +4,7 @@
 #        install.sh <repo> --check            report what is installed and what is missing; change nothing
 #        install.sh . [--check]               in the repo that holds this package: no skill copy, only the rule and the section
 #        install.sh <repo> --refresh          update <repo> from the skills clone named on its `Source:` line; a department runs this before each council
-# Bash and coreutils only: no npm, no network. Refresh also uses git, and works without network. Safe to run again. Commit the result in <repo>.
+# Bash and coreutils only: no npm, no network. Refresh also uses git and tar, and works without network. Safe to run again. Commit the result in <repo>.
 set -euo pipefail
 
 # The source is the package this script is in: running a newer clone updates the copy in <repo>.
@@ -35,16 +35,16 @@ if [ "$REFRESH" -eq 1 ]; then
   done < "$REPO/AGENTS.md" 2>/dev/null || true
   [ -n "$SRC" ] || { echo "refresh skipped: no 'Source:' line in $REPO/AGENTS.md"; exit 0; }
   case "$SRC" in /*) ;; *) SRC="$REPO/$SRC" ;; esac
-  NEW="$SRC/skills/path-council/scripts/install.sh"
-  [ -f "$NEW" ] || { echo "refresh skipped: no skills clone at $SRC"; exit 0; }
-  # Without network the pull fails and the clone is used as it is.
-  timeout 20 git -C "$SRC" pull -q --ff-only >/dev/null 2>&1 || true
-  # Only what the remote's default branch holds is approved: a clone on a work branch or with edits is never copied.
-  if ! git -C "$SRC" merge-base --is-ancestor HEAD origin/HEAD 2>/dev/null ||
-     [ -n "$(git -C "$SRC" status --porcelain -- skills/path-council)" ]; then
-    echo "refresh skipped: $SRC is not at the approved version"; exit 0
-  fi
-  exec bash "$NEW" "$REPO"
+  [ "$(cd "$SRC" 2>/dev/null && pwd -P)" != "$(cd "$REPO" && pwd -P)" ] || { echo "refresh skipped: $REPO holds the source"; exit 0; }
+  # The approved version is the tracked files at the default branch of the clone's remote. The checkout of the clone is
+  # never read or changed, so a work branch, local edits and ignored files there cannot reach a department.
+  # Without network the fetch fails and the last fetched version is used.
+  timeout 20 git -C "$SRC" fetch -q origin >/dev/null 2>&1 || true
+  TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+  git -C "$SRC" archive origin/HEAD skills/path-council 2>/dev/null | tar -x -C "$TMP" 2>/dev/null ||
+    { echo "refresh skipped: no approved version of the skill in $SRC"; exit 0; }
+  bash "$TMP/skills/path-council/scripts/install.sh" "$REPO"
+  exit
 fi
 
 # Own-repo mode: <repo> holds this package, so there is nothing to copy. OWN is the package path inside <repo>, empty otherwise.
