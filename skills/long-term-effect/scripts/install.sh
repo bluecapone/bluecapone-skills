@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # install.sh - set up the long-term-effect rule on this machine, at user scope.
-# Usage: install.sh   add the preset skills that are missing, write the always-on rule, check
+# Usage: install.sh           check; add the preset skills that are missing; write the rule; check again
+#        install.sh --check   report what is installed and what is missing; change nothing
 # Needs node/npx and network access to GitHub. Safe to run again.
 set -euo pipefail
 
@@ -39,20 +40,38 @@ write_rule() {
   done
 }
 
+# Prints the state of every preset skill and rule copy. Returns 1 when one is missing or outdated.
 check() {
-  local missing=() n
+  local bad=0 n dir
   for n in "${POCOCK[@]}" "${OSMANI[@]}" "${BLUECAPONE[@]}"; do
-    installed "$n" || missing+=("$n")
+    if installed "$n"; then echo "installed: $n"; else echo "missing:   $n"; bad=1; fi
   done
-  if [ ${#missing[@]} -gt 0 ]; then
-    echo "missing skills: ${missing[*]}" >&2
-    exit 1
-  fi
+  for dir in "$HOME/.claude" "$HOME/.omp/agent"; do
+    [ -d "$dir" ] || continue
+    if cmp -s "$SKILL_DIR/rule.md" "$dir/rules/long-term-effect.md" 2>/dev/null; then
+      echo "installed: $dir/rules/long-term-effect.md"
+    else
+      echo "missing:   $dir/rules/long-term-effect.md (absent or outdated)"; bad=1
+    fi
+  done
+  return $bad
 }
+
+case "${1:-}" in
+  ""|--check) ;;
+  *) echo "usage: install.sh [--check]" >&2; exit 2 ;;
+esac
+
+if check; then
+  echo "OK. Nothing to install."
+  exit 0
+fi
+[ "${1:-}" != --check ] || exit 1
 
 add_missing mattpocock/skills "${POCOCK[@]}"
 add_missing addyosmani/agent-skills "${OSMANI[@]}"
 add_missing bluecapone/bluecapone-skills "${BLUECAPONE[@]}"
 write_rule
+echo "After install:"
 check
 echo "OK. The rule applies from the next session."

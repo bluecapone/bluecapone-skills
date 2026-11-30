@@ -27,7 +27,15 @@ A recommendation that none of these rows covers still states the three answers f
 
 ## Install
 
-The user runs this, once per machine:
+Check first. The check changes nothing, so an agent may run it:
+
+```bash
+bash "$SKILL_DIR/scripts/install.sh" --check
+```
+
+It prints every preset skill and rule copy as `installed` or `missing`, and exits 1 when one is missing. When it exits 0, stop: there is nothing to install.
+
+When something is missing, the user runs the install:
 
 ```bash
 bash "$SKILL_DIR/scripts/install.sh"
@@ -35,9 +43,10 @@ bash "$SKILL_DIR/scripts/install.sh"
 
 It needs `node`/`npx` and GitHub access. The script:
 
-1. Adds the preset at user scope (`npx skills add -g`), from `mattpocock/skills`, `addyosmani/agent-skills` and this repo. It adds only the skills that are missing, so a skill your dotfiles already manage is left alone.
-2. Copies `rule.md` to `~/.claude/rules/long-term-effect.md` and `~/.omp/agent/rules/long-term-effect.md`, for each harness that is installed.
-3. Checks that every preset skill is present, and fails if one is not.
+1. Runs the same check, and stops when nothing is missing.
+2. Adds the missing preset skills at user scope (`npx skills add -g`), from `mattpocock/skills`, `addyosmani/agent-skills` and this repo. It never adds a skill that is already installed, so a skill your dotfiles already manage is left alone.
+3. Copies `rule.md` to `~/.claude/rules/long-term-effect.md` and `~/.omp/agent/rules/long-term-effect.md`, for each harness that is installed.
+4. Checks again, and fails if a preset skill or a rule copy is still missing.
 
 Run it again after this skill changes, to refresh the rule. To update the upstream skills, run `npx skills update -g`.
 

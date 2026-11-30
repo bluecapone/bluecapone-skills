@@ -148,10 +148,12 @@ an always-on rule for Claude Code and oh-my-pi.
 - [`skills/long-term-effect/rule.md`](skills/long-term-effect/rule.md): the always-on rule
 - [`skills/long-term-effect/scripts/install.sh`](skills/long-term-effect/scripts/install.sh): the installer
 
-Setup: run `bash skills/long-term-effect/scripts/install.sh` once per machine.
-It needs `node`/`npx` and GitHub access. It adds only the preset skills that
-are missing, then copies the rule to `~/.claude/rules/` and
-`~/.omp/agent/rules/`. Run it again after the skill changes.
+Setup: run `bash skills/long-term-effect/scripts/install.sh --check` to see
+what is installed and what is missing; it changes nothing. When something is
+missing, run `bash skills/long-term-effect/scripts/install.sh`. It needs
+`node`/`npx` and GitHub access. It adds only the preset skills that are
+missing, then copies the rule to `~/.claude/rules/` and `~/.omp/agent/rules/`.
+Run it again after the skill changes.
 
 ## Quality checks
 
