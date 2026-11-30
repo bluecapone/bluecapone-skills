@@ -2,6 +2,7 @@
 # install.sh - install the path-council skill and rule in one department repo, at project scope.
 # Usage: install.sh <repo> [--vault <path>]   check; copy the skill and the rule; add the AGENTS.md section when missing; check again
 #        install.sh <repo> --check            report what is installed and what is missing; change nothing
+#        install.sh . [--check]               in the repo that holds this package: no skill copy, only the rule and the section
 # Bash and coreutils only: no npm, no network. Safe to run again. Commit the result in <repo>.
 set -euo pipefail
 
@@ -23,6 +24,12 @@ done
 [ -n "$REPO" ] || usage
 [ -d "$REPO" ] || { echo "install.sh: not a directory: $REPO" >&2; exit 1; }
 REPO="$(cd "$REPO" && pwd)"
+
+# Own-repo mode: <repo> holds this package, so there is nothing to copy. OWN is the package path inside <repo>, empty otherwise.
+# Physical paths, so a git worktree, a symlink and a relative <repo> compare right.
+OWN="$(cd "$SKILL_DIR" && pwd -P)"
+OWN="${OWN#"$(cd "$REPO" && pwd -P)/"}"
+case "$OWN" in /*) OWN="" ;; esac
 
 SELF="$REPO/.claude/skills/path-council"
 RULES=("$REPO/.claude/rules/path-council.md" "$REPO/.agents/rules/path-council.md")
@@ -63,13 +70,8 @@ write_section() {
   fi
   {
     [ ! -s "$AGENTS" ] || echo
-    cat <<'EOF'
-## Path council
-
-Every new task runs a council first. See `.claude/skills/path-council/SKILL.md`.
-
-EOF
-    printf 'Vault: %s\nExtra criteria: none\n' "${VAULT:-set the path of the vault here}"
+    printf '## Path council\n\nEvery new task runs a council first. See `%s/SKILL.md`.\n\nVault: %s\nExtra criteria: none\n' \
+      "${OWN:-.claude/skills/path-council}" "${VAULT:-set the path of the vault here}"
   } >> "$AGENTS"
   echo "section: $AGENTS"
 }
@@ -77,7 +79,8 @@ EOF
 # Prints the state of the skill copy, each rule copy and the AGENTS.md section. Returns 1 when one is missing or outdated.
 check() {
   local bad=0 rule
-  if self_current; then echo "installed: $SELF"; else echo "missing:   $SELF (absent or outdated)"; bad=1; fi
+  if [ -n "$OWN" ]; then echo "installed: $SKILL_DIR (source repo, no copy)"
+  elif self_current; then echo "installed: $SELF"; else echo "missing:   $SELF (absent or outdated)"; bad=1; fi
   for rule in "${RULES[@]}"; do
     if cmp -s "$SKILL_DIR/rule.md" "$rule" 2>/dev/null; then
       echo "installed: $rule"
@@ -95,7 +98,7 @@ if check; then
 fi
 [ "$CHECK" -eq 0 ] || exit 1
 
-write_self
+[ -n "$OWN" ] || write_self
 write_rules
 write_section
 echo "After install:"
