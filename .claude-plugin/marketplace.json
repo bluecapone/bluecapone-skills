@@ -43,6 +43,14 @@
       "strict": false,
       "skills": ["./skills/long-term-effect"],
       "category": "development"
+    },
+    {
+      "name": "path-council",
+      "description": "Council before a task whose path is open: a scout lists the paths, path workers research each one into journals, and a judge recommends one blind; with an installer for a department repo.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/path-council"],
+      "category": "development"
     }
   ]
 }
