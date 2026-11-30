@@ -274,7 +274,7 @@ project: "[[<YYYY-MM-DD> <Task title> - council]]"
 ## Scores
 | Path | Goal fit | Cost | Durability | Base | Flexibility | Simplicity and framing | Shipping and operations | Failure modes | <extra criterion> | Total |
 |---|---|---|---|---|---|---|---|---|---|---|
-| <label>: <the path in one sentence> | <1 to 5> | | | | | | |
+| <label>: <the path in one sentence> | <1 to 5> | | | | | | | | | |
 ## Recommendation
 <one path and why>
 ## Strongest dissent
