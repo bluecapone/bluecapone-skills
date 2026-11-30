@@ -35,6 +35,14 @@
       "strict": false,
       "skills": ["./skills/hybrid-dev-skills/hybrid-dev-setup", "./skills/hybrid-dev-skills/implement-spec"],
       "category": "development"
+    },
+    {
+      "name": "long-term-effect",
+      "description": "Router from a recommendation's long-term effect (durability, base, flexibility) to maintained Pocock and Osmani skills, with an installer for that preset and the always-on rule.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/long-term-effect"],
+      "category": "development"
     }
   ]
 }

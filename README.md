@@ -136,6 +136,23 @@ Update: run `bash <hybrid-dev-setup dir>/scripts/install.sh --update`. It runs
 `npx skills update -p -y` and `claude plugin update pstack@cursor-plugins -s
 project`, rewrites the model rule, then checks every skill's source.
 
+### long-term-effect
+
+Makes an agent state the long-term effect of every recommendation: durability,
+base and flexibility. The skill writes no method of its own. It routes each
+question to a skill someone else maintains (Matt Pocock skills, Addy Osmani
+agent-skills), and its installer adds that preset at user scope together with
+an always-on rule for Claude Code and oh-my-pi.
+
+- [`skills/long-term-effect/SKILL.md`](skills/long-term-effect/SKILL.md): which skill answers which question
+- [`skills/long-term-effect/rule.md`](skills/long-term-effect/rule.md): the always-on rule
+- [`skills/long-term-effect/scripts/install.sh`](skills/long-term-effect/scripts/install.sh): the installer
+
+Setup: run `bash skills/long-term-effect/scripts/install.sh` once per machine.
+It needs `node`/`npx` and GitHub access. It adds only the preset skills that
+are missing, then copies the rule to `~/.claude/rules/` and
+`~/.omp/agent/rules/`. Run it again after the skill changes.
+
 ## Quality checks
 
 ```bash
