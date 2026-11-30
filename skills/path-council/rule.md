@@ -1,6 +1,7 @@
 ---
 description: Run a path council before starting a new task whose path is open
 alwaysApply: true
+agents: main
 ---
 Before you start a new task, run a path council: a group of agents that lists the paths, researches each one and compares them. A council runs for a new chat request to make or change something, and for a ticket taken from a tracker whose path is still open (map, grilling, research or prototype ticket).
 
