@@ -13,7 +13,7 @@ OSMANI=(deprecation-and-migration code-simplification api-and-interface-design d
 BLUECAPONE=(long-term-effect)
 
 installed() {
-  [ -e "$HOME/.agents/skills/$1" ] || [ -e "$HOME/.claude/skills/$1" ]
+  [ -f "$HOME/.agents/skills/$1/SKILL.md" ] || [ -f "$HOME/.claude/skills/$1/SKILL.md" ]
 }
 
 # Adds only what is missing: an installed skill may be a dotfiles link, and
