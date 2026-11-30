@@ -33,7 +33,7 @@ Check first. The check changes nothing, so an agent may run it:
 bash "$SKILL_DIR/scripts/install.sh" --check
 ```
 
-It prints every preset skill and rule copy as `installed` or `missing`, and exits 1 when one is missing. When it exits 0, stop: there is nothing to install.
+It prints every preset skill, this skill and each rule copy as `installed` or `missing`, and exits 1 when one is missing or outdated. When it exits 0, stop: there is nothing to install.
 
 When something is missing, the user runs the install:
 
@@ -44,11 +44,12 @@ bash "$SKILL_DIR/scripts/install.sh"
 It needs `node`/`npx` and GitHub access. The script:
 
 1. Runs the same check, and stops when nothing is missing.
-2. Adds the missing preset skills at user scope (`npx skills add -g`), from `mattpocock/skills`, `addyosmani/agent-skills` and this repo. It never adds a skill that is already installed, so a skill your dotfiles already manage is left alone.
-3. Copies `rule.md` to `~/.claude/rules/long-term-effect.md` and `~/.omp/agent/rules/long-term-effect.md`, for each harness that is installed.
-4. Checks again, and fails if a preset skill or a rule copy is still missing.
+2. Adds the missing upstream skills at user scope (`npx skills add -g`), from `mattpocock/skills` and `addyosmani/agent-skills`. It never adds or updates a skill that is already installed, so a skill your dotfiles already manage is left alone.
+3. Copies this skill, from the directory the script runs in, to `~/.claude/skills/long-term-effect`, when that copy is absent or different.
+4. Copies `rule.md` to `~/.claude/rules/long-term-effect.md` and `~/.omp/agent/rules/long-term-effect.md`, for each harness that is installed.
+5. Checks again, and fails if anything is still missing.
 
-Run it again after this skill changes, to refresh the rule. To update the upstream skills, run `npx skills update -g`.
+To update this skill, pull the `bluecapone-skills` clone and run the `install.sh` of that clone: it replaces the installed copy and refreshes the rule. Running the installed copy cannot update itself.
 
 ## Known gaps
 
