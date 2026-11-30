@@ -3,18 +3,20 @@
 # Usage: install.sh <repo> [--vault <path>]   check; copy the skill and the rule; add the AGENTS.md section when missing; check again
 #        install.sh <repo> --check            report what is installed and what is missing; change nothing
 #        install.sh . [--check]               in the repo that holds this package: no skill copy, only the rule and the section
-# Bash and coreutils only: no npm, no network. Safe to run again. Commit the result in <repo>.
+#        install.sh <repo> --refresh          update <repo> from the skills clone named on its `Source:` line; a department runs this before each council
+# Bash and coreutils only: no npm, no network. Refresh also uses git, and works without network. Safe to run again. Commit the result in <repo>.
 set -euo pipefail
 
 # The source is the package this script is in: running a newer clone updates the copy in <repo>.
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-usage() { echo "usage: install.sh <repo> [--check] [--vault <path>]" >&2; exit 2; }
+usage() { echo "usage: install.sh <repo> [--check] [--refresh] [--vault <path>]" >&2; exit 2; }
 
-REPO="" CHECK=0 VAULT=""
+REPO="" CHECK=0 REFRESH=0 VAULT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) CHECK=1 ;;
+    --refresh) REFRESH=1 ;;
     --vault) [ $# -ge 2 ] || usage; VAULT="$2"; shift ;;
     -*) usage ;;
     *) [ -z "$REPO" ] || usage; REPO="$1" ;;
@@ -24,6 +26,26 @@ done
 [ -n "$REPO" ] || usage
 [ -d "$REPO" ] || { echo "install.sh: not a directory: $REPO" >&2; exit 1; }
 REPO="$(cd "$REPO" && pwd)"
+
+# Refresh: the department pulls the approved version itself. Nothing to refresh from is not an error.
+if [ "$REFRESH" -eq 1 ]; then
+  SRC=""
+  while IFS= read -r line; do
+    case "$line" in "Source: "*) SRC="${line#Source: }"; break ;; esac
+  done < "$REPO/AGENTS.md" 2>/dev/null || true
+  [ -n "$SRC" ] || { echo "refresh skipped: no 'Source:' line in $REPO/AGENTS.md"; exit 0; }
+  case "$SRC" in /*) ;; *) SRC="$REPO/$SRC" ;; esac
+  NEW="$SRC/skills/path-council/scripts/install.sh"
+  [ -f "$NEW" ] || { echo "refresh skipped: no skills clone at $SRC"; exit 0; }
+  # Without network the pull fails and the clone is used as it is.
+  timeout 20 git -C "$SRC" pull -q --ff-only >/dev/null 2>&1 || true
+  # Only what the remote's default branch holds is approved: a clone on a work branch or with edits is never copied.
+  if ! git -C "$SRC" merge-base --is-ancestor HEAD origin/HEAD 2>/dev/null ||
+     [ -n "$(git -C "$SRC" status --porcelain -- skills/path-council)" ]; then
+    echo "refresh skipped: $SRC is not at the approved version"; exit 0
+  fi
+  exec bash "$NEW" "$REPO"
+fi
 
 # Own-repo mode: <repo> holds this package, so there is nothing to copy. OWN is the package path inside <repo>, empty otherwise.
 # Physical paths, so a git worktree, a symlink and a relative <repo> compare right.
@@ -70,8 +92,9 @@ write_section() {
   fi
   {
     [ ! -s "$AGENTS" ] || echo
-    printf '## Path council\n\nEvery new task runs a council first. See `%s/SKILL.md`.\n\nVault: %s\nExtra criteria: none\n' \
-      "${OWN:-.claude/skills/path-council}" "${VAULT:-set the path of the vault here}"
+    printf '## Path council\n\nEvery new task runs a council first. See `%s/SKILL.md`.\n\nVault: %s\nSource: %s\nExtra criteria: none\n' \
+      "${OWN:-.claude/skills/path-council}" "${VAULT:-set the path of the vault here}" \
+      "$([ -n "$OWN" ] && echo . || git -C "$SKILL_DIR" rev-parse --show-toplevel 2>/dev/null || (cd "$SKILL_DIR/../.." && pwd))"
   } >> "$AGENTS"
   echo "section: $AGENTS"
 }
