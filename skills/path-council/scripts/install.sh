@@ -115,6 +115,27 @@ check() {
   return $bad
 }
 
+# Links <vault>/areas/<area>/ADR to <repo>/docs/adr, so the council reads the ADRs from the vault without a second copy.
+# The area is the folder in <vault>/areas named like the repo, any case. Each machine makes its own link; the vault's git ignores it.
+link_adr() {
+  local vault area link
+  vault="$(sed -n 's/^Vault: //p' "$AGENTS" 2>/dev/null | head -n 1)"
+  case "$vault" in ""|/*) ;; *) vault="$REPO/$vault" ;; esac
+  [ -n "$vault" ] && [ -d "$vault/areas" ] && [ -d "$REPO/docs/adr" ] || return 0
+  area="$(find "$vault/areas" -mindepth 1 -maxdepth 1 -type d -iname "$(basename "$REPO")" | head -n 1)"
+  [ -n "$area" ] || { echo "note: no area in $vault/areas for $(basename "$REPO"); ADR link skipped"; return 0; }
+  link="$area/ADR"
+  if [ "$CHECK" -eq 1 ]; then
+    [ "$(readlink "$link" 2>/dev/null)" = "$REPO/docs/adr" ] && echo "installed: $link" || echo "note: $link not linked"
+    return 0
+  fi
+  [ -L "$link" ] || [ ! -e "$link" ] || { echo "note: $link exists and is not a link; left alone"; return 0; }
+  ln -sfn "$REPO/docs/adr" "$link"
+  grep -qxF 'areas/*/ADR' "$vault/.gitignore" 2>/dev/null || echo 'areas/*/ADR' >> "$vault/.gitignore"
+  echo "linked: $link -> $REPO/docs/adr"
+}
+
+link_adr
 if check; then
   echo "OK. Nothing to install."
   exit 0
@@ -124,6 +145,7 @@ fi
 [ -n "$OWN" ] || write_self
 write_rules
 write_section
+link_adr
 echo "After install:"
 check
 echo "OK. Commit the new files in $REPO."
