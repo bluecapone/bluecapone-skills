@@ -169,6 +169,7 @@ the task. Its journals and comparisons are kept in an Obsidian vault.
 - [`skills/path-council/council-lead.md`](skills/path-council/council-lead.md): the omp agent for the council manager and the judge; it keeps them on the `default` model role, with no prewalk hand-off
 - [`skills/path-council/lessons.md`](skills/path-council/lessons.md): lessons, added by pull request only
 - [`skills/path-council/scripts/install.sh`](skills/path-council/scripts/install.sh): the installer
+- [`skills/path-council/scripts/council-models.sh`](skills/path-council/scripts/council-models.sh): the models check; reads the omp session files and reports the model each council agent ran on (needs `jq`)
 
 Setup: run `bash skills/path-council/scripts/install.sh <repo> --check` in the
 department repo to see what is installed and what is missing; it changes
