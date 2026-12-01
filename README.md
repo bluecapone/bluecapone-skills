@@ -166,6 +166,7 @@ the task. Its journals and comparisons are kept in an Obsidian vault.
 - [`skills/path-council/SKILL.md`](skills/path-council/SKILL.md): the method, the briefs and the vault record
 - [`skills/path-council/rule.md`](skills/path-council/rule.md): the always-on rule
 - [`skills/path-council/council-worker.md`](skills/path-council/council-worker.md): the omp agent for the scout and the path workers; it sets their model role
+- [`skills/path-council/council-lead.md`](skills/path-council/council-lead.md): the omp agent for the council manager and the judge; it keeps them on the `default` model role, with no prewalk hand-off
 - [`skills/path-council/lessons.md`](skills/path-council/lessons.md): lessons, added by pull request only
 - [`skills/path-council/scripts/install.sh`](skills/path-council/scripts/install.sh): the installer
 
