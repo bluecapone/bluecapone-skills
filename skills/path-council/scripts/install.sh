@@ -128,6 +128,7 @@ check() {
 # The area is the folder in <vault>/areas named like the repo, any case. Each machine makes its own link; the vault's git ignores it.
 link_adr() {
   local vault area link
+  [ -f "$AGENTS" ] || return 0   # no AGENTS.md yet: sed would fail and stop the script
   vault="$(sed -n 's/^Vault: //p' "$AGENTS" 2>/dev/null | head -n 1)"
   case "$vault" in ""|/*) ;; *) vault="$REPO/$vault" ;; esac
   [ -n "$vault" ] && [ -d "$vault/areas" ] && [ -d "$REPO/docs/adr" ] || return 0
