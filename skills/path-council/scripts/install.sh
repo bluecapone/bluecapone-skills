@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# install.sh - install the path-council skill and rule in one department repo, at project scope.
-# Usage: install.sh <repo> [--vault <path>]   check; copy the skill and the rule; add the AGENTS.md section when missing; check again
+# install.sh - install the path-council skill, rule and omp agent in one department repo, at project scope.
+# Usage: install.sh <repo> [--vault <path>]   check; copy the skill, the rule and the agent; add the AGENTS.md section when missing; check again
 #        install.sh <repo> --check            report what is installed and what is missing; change nothing
-#        install.sh . [--check]               in the repo that holds this package: no skill copy, only the rule and the section
+#        install.sh . [--check]               in the repo that holds this package: no skill copy, only the rule, the agent and the section
 #        install.sh <repo> --refresh          update <repo> from the skills clone named on its `Source:` line; a department runs this before each council
 # Bash and coreutils only: no npm, no network. Refresh also uses git and tar, and works without network. Safe to run again. Commit the result in <repo>.
 set -euo pipefail
@@ -55,6 +55,7 @@ case "$OWN" in /*) OWN="" ;; esac
 
 SELF="$REPO/.claude/skills/path-council"
 RULES=("$REPO/.claude/rules/path-council.md" "$REPO/.agents/rules/path-council.md")
+AGENT="$REPO/.omp/agents/council-worker.md"
 AGENTS="$REPO/AGENTS.md"
 
 self_current() {
@@ -80,6 +81,13 @@ write_rules() {
   done
 }
 
+# omp starts the scout and the path workers as this agent; it sets their model role. omp reads project agents from .omp/agents only.
+write_agent() {
+  mkdir -p "$(dirname "$AGENT")"
+  cp -f "$SKILL_DIR/council-worker.md" "$AGENT"
+  echo "agent: $AGENT"
+}
+
 has_section() {
   grep -qxF '## Path council' "$AGENTS" 2>/dev/null
 }
@@ -99,7 +107,7 @@ write_section() {
   echo "section: $AGENTS"
 }
 
-# Prints the state of the skill copy, each rule copy and the AGENTS.md section. Returns 1 when one is missing or outdated.
+# Prints the state of the skill copy, each rule copy, the agent copy and the AGENTS.md section. Returns 1 when one is missing or outdated.
 check() {
   local bad=0 rule
   if [ -n "$OWN" ]; then echo "installed: $SKILL_DIR (source repo, no copy)"
@@ -111,6 +119,7 @@ check() {
       echo "missing:   $rule (absent or outdated)"; bad=1
     fi
   done
+  if cmp -s "$SKILL_DIR/council-worker.md" "$AGENT" 2>/dev/null; then echo "installed: $AGENT"; else echo "missing:   $AGENT (absent or outdated)"; bad=1; fi
   if has_section; then echo "installed: $AGENTS section 'Path council'"; else echo "missing:   $AGENTS section 'Path council'"; bad=1; fi
   return $bad
 }
@@ -144,6 +153,7 @@ fi
 
 [ -n "$OWN" ] || write_self
 write_rules
+write_agent
 write_section
 link_adr
 echo "After install:"
