@@ -3,6 +3,7 @@
 // Prints one line per check and exits 1 when a check fails.
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { configText } from "./rules.mjs";
 
 const root = process.argv[2] ?? ".";
 const data = JSON.parse(readFileSync(new URL("check-data.json", import.meta.url), "utf8"));
@@ -146,6 +147,9 @@ const checks = {
 		];
 	},
 	dependency,
+	// The rules are a pure function of the record, so a hand edit of either file shows as a difference.
+	"rules-record": () =>
+		read(".omp/config.yml") === configText(record()) ? [] : [".omp/config.yml differs from the rules of the approval record; the user runs approve.mjs to rewrite it"],
 };
 
 let failed = false;

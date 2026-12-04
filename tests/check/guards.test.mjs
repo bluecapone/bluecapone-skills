@@ -104,9 +104,8 @@ test("the hook refuses a staged dependency until the approval record has it", ()
 	assert.match(refused.output, /^FAIL dependency:/m);
 	assert.equal(commits(dir), "1");
 
-	const record = JSON.parse(readFileSync(join(dir, RECORD), "utf8"));
-	writeFileSync(join(dir, RECORD), JSON.stringify({ ...record, dependencies: [{ ecosystem: "npm", name: "left-pad" }] }));
-	must(git(dir, "add", RECORD));
+	must(run("node", [join(SCRIPTS, "approve.mjs"), "dependency", "npm", "left-pad"], dir));
+	must(git(dir, "add", RECORD, ".omp/config.yml"));
 	must(git(dir, "commit", "-qm", "dependency"));
 	assert.equal(commits(dir), "2");
 });

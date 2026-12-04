@@ -45,6 +45,7 @@ const failingCheck = {
 	"old-path": "old-path",
 	"router-table": "router",
 	"router-text": "router",
+	"rules-record": "rules-record",
 };
 for (const [fixture, check] of Object.entries(failingCheck)) {
 	test(`the ${fixture} fixture fails the ${check} check and no other`, () => {
