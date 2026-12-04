@@ -50,6 +50,28 @@ const harnessText = () => [
 		.map((path) => [path, read(path)]),
 ];
 
+// A manifest may name only the dependencies of the approval record. The key is the ecosystem plus the name, with no version.
+// The walk skips dot folders, which hold pinned copies and tool state, and node_modules.
+// shortcut: reads package.json only; read a second manifest when a repo with the harness gets another ecosystem.
+function dependency() {
+	const approved = new Set(record().dependencies.map(({ ecosystem, name }) => `${ecosystem} ${name}`));
+	const manifests = (dir) =>
+		readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+			const path = join(dir, entry.name);
+			if (entry.isDirectory()) return /^\.|^node_modules$/.test(entry.name) ? [] : manifests(path);
+			return entry.name === "package.json" ? [path] : [];
+		});
+	return manifests("").flatMap((path) => {
+		const manifest = JSON.parse(read(path));
+		const names = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"].flatMap((field) =>
+			Object.keys(manifest[field] ?? {}),
+		);
+		return [...new Set(names)]
+			.filter((name) => !approved.has(`npm ${name}`))
+			.map((name) => `${path} names the npm dependency ${name}, which is not in the approval record`);
+	});
+}
+
 // Each check returns one line per failure.
 const checks = {
 	"lock-record"() {
@@ -123,6 +145,7 @@ const checks = {
 				.map(([skill, path]) => `${path} names ${skill}, which is not installed and not in the allowed list`),
 		];
 	},
+	dependency,
 };
 
 let failed = false;
