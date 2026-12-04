@@ -1,0 +1,17 @@
+{
+  "alwaysOnBudgetBytes": 2000,
+  "agentsHeading": "## Path council",
+  "oldPaths": [
+    ".agents/skills/hybrid-dev-setup",
+    ".agents/skills/implement-spec",
+    ".agents/skills/long-term-effect",
+    ".agents/skills/path-council",
+    ".agents/skills/what-skill",
+    ".claude/skills/hybrid-dev-setup",
+    ".claude/skills/implement-spec",
+    ".claude/skills/long-term-effect",
+    ".claude/skills/path-council",
+    ".claude/skills/what-skill",
+    ".claude/hybrid-dev-allow"
+  ]
+}

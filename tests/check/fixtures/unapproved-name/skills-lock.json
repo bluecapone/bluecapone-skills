@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "skills": {
+    "pocock-implement-spec": {
+      "source": "mattpocock/skills",
+      "commit": "1111111111111111111111111111111111111111",
+      "skillPath": "skills/engineering/implement-spec/SKILL.md"
+    },
+    "poteto-mode": {
+      "source": "cursor/plugins",
+      "commit": "2222222222222222222222222222222222222222",
+      "skillPath": "pstack/skills/poteto-mode/SKILL.md"
+    },
+    "never-approved": {
+      "source": "cursor/plugins",
+      "commit": "2222222222222222222222222222222222222222",
+      "skillPath": "pstack/skills/never-approved/SKILL.md"
+    }
+  }
+}

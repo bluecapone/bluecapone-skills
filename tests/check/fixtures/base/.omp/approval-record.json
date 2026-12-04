@@ -1,0 +1,15 @@
+{
+  "sources": [
+    {
+      "source": "mattpocock/skills",
+      "commit": "1111111111111111111111111111111111111111",
+      "skills": ["pocock-implement-spec"]
+    },
+    {
+      "source": "cursor/plugins",
+      "commit": "2222222222222222222222222222222222222222",
+      "skills": ["poteto-mode"]
+    }
+  ],
+  "hostStepsDone": false
+}
