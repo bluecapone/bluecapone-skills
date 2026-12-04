@@ -50,7 +50,7 @@ function must({ status, output }) {
 function harnessRepo() {
 	const dir = mkdtempSync(join(tmp, "repo-"));
 	cpSync(join(here, "fixtures/base"), dir, { recursive: true });
-	for (const path of [".omp/skills/harness-setup", ...Object.values(CI_FILES)]) cpSync(join(repo, path), join(dir, path), { recursive: true });
+	for (const path of [".omp/skills/harness-setup", ".omp/skills/what-next/allowed-names.json", ...Object.values(CI_FILES)]) cpSync(join(repo, path), join(dir, path), { recursive: true });
 	must(git(dir, "init", "-q", "-b", "main"));
 	must(git(dir, "config", "core.hooksPath", HOOKS));
 	must(git(dir, "add", "-A"));
