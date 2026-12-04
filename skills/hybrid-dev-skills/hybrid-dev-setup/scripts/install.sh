@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # install.sh - install or update the hybrid Pocock + pstack setup in the current repo.
 # Usage: install.sh            remove old skills, add Pocock + bluecapone skills, install the
-#                              pstack Claude Code plugin (project scope), write the model rule, check
-#        install.sh --update   npx skills update -p -y, claude plugin update, write the rule, check
+#                              pstack Claude Code plugin (project scope), seed the model rule, check
+#        install.sh --update   npx skills update -p -y, claude plugin update, seed the rule, check
 # Run from the target repo root. Needs node/npx, the claude CLI and network access to GitHub.
-# Always overwrites ~/.claude/rules/pstack-models.md (global: affects every repo).
+# Writes ~/.claude/rules/pstack-models.md (global: affects every repo) only when it is missing.
 set -euo pipefail
 
 SKILLS=(npx -y skills@latest)
@@ -71,6 +71,8 @@ pstack_plugin() {
 }
 
 write_rule() {
+  # An existing rule holds the user's choices (/pstack:setup-pstack): never overwrite it.
+  if [ -e "$RULE" ] || [ -L "$RULE" ]; then echo "kept $RULE"; return; fi
   mkdir -p "$(dirname "$RULE")"
   cat > "$RULE" <<'EOF'
 # pstack model configuration. One line per role. Delete a line to fall back to the skill default.

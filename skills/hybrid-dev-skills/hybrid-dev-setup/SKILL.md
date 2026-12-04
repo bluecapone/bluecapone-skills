@@ -29,7 +29,7 @@ It needs `node`/`npx`, the `claude` CLI and GitHub access. The script:
    - `using-hybrid-dev`, and every skill in `skills-lock.json` from `cursor/plugins` (old npx copies of pstack).
 2. Installs 12 Pocock skills (`ask-matt`, `setup-matt-pocock-skills`, `wayfinder`, `grill-with-docs`, `grill-me`, `grilling`, `domain-modeling`, `codebase-design`, `to-spec`, `to-tickets`, `research`, `prototype`) plus `hybrid-dev-setup` and `implement-spec`, with `npx skills add -a claude-code`.
 3. Installs and enables the pstack plugin at project scope (`claude plugin install pstack@cursor-plugins -s project`), adding the `cursor/plugins` marketplace first if needed.
-4. Overwrites `~/.claude/rules/pstack-models.md`: every pstack role runs on `opus medium` or `sonnet medium`. This file is global and affects every repo.
+4. Writes `~/.claude/rules/pstack-models.md` when it is missing: every pstack role runs on `opus medium` or `sonnet medium`. An existing file is kept; change it with `/pstack:setup-pstack`, or delete it to get these defaults back. This file is global and affects every repo.
 5. Checks the skill sources, and that `.claude/settings.json` enables the plugin. It fails on any skill in `.claude/skills/` or `.agents/skills/` that is not in the set; list a repo's own skills, one name per line, in `.claude/hybrid-dev-allow`. It only warns about removed skills found in the global `~/.claude/skills` or `~/.agents/skills`, because those belong to your dotfiles.
 
 Then run `/setup-matt-pocock-skills` once, so the repo has an issue tracker config.
@@ -40,7 +40,7 @@ Then run `/setup-matt-pocock-skills` once, so the repo has an issue tracker conf
 bash "$SKILL_DIR/scripts/install.sh" --update
 ```
 
-It runs `npx skills update -p -y` (each Pocock and bluecapone skill from the repo in `skills-lock.json`), `claude plugin update pstack@cursor-plugins -s project`, rewrites the model rule, then runs the same check. A `wrong source:` line means a lock entry points at another repo: remove that skill, then run the script with no argument.
+It runs `npx skills update -p -y` (each Pocock and bluecapone skill from the repo in `skills-lock.json`), `claude plugin update pstack@cursor-plugins -s project`, writes the model rule if it is missing, then runs the same check. A `wrong source:` line means a lock entry points at another repo: remove that skill, then run the script with no argument.
 
 `update` refreshes only installed skills. When the set changes, first update this skill (`npx skills update hybrid-dev-setup`), then run `install.sh` with no argument.
 

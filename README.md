@@ -124,7 +124,7 @@ of each stage and installs the setup; `/implement-spec` builds a spec's
 tickets, one poteto-mode implementer per ready ticket, in parallel.
 
 - [`skills/hybrid-dev-skills/hybrid-dev-setup/SKILL.md`](skills/hybrid-dev-skills/hybrid-dev-setup/SKILL.md): stage owners and known gaps
-- [`skills/hybrid-dev-skills/hybrid-dev-setup/scripts/install.sh`](skills/hybrid-dev-skills/hybrid-dev-setup/scripts/install.sh): installs 12 Pocock skills (planning plus ask-matt) and the pstack plugin, removes the rest, overwrites the global `~/.claude/rules/pstack-models.md` (opus/sonnet medium)
+- [`skills/hybrid-dev-skills/hybrid-dev-setup/scripts/install.sh`](skills/hybrid-dev-skills/hybrid-dev-setup/scripts/install.sh): installs 12 Pocock skills (planning plus ask-matt) and the pstack plugin, removes the rest, writes the global `~/.claude/rules/pstack-models.md` (opus/sonnet medium) when it is missing
 - [`skills/hybrid-dev-skills/implement-spec/SKILL.md`](skills/hybrid-dev-skills/implement-spec/SKILL.md): parallel per-ticket implementers, then interrogate
 
 Setup: run `bash <hybrid-dev-setup dir>/scripts/install.sh` (from wherever
@@ -134,7 +134,7 @@ not install the upstream Pocock skills or the pstack plugin.
 
 Update: run `bash <hybrid-dev-setup dir>/scripts/install.sh --update`. It runs
 `npx skills update -p -y` and `claude plugin update pstack@cursor-plugins -s
-project`, rewrites the model rule, then checks every skill's source.
+project`, writes the model rule if it is missing, then checks every skill's source.
 
 ### long-term-effect
 
