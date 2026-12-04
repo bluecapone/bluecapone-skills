@@ -1,0 +1,122 @@
+{
+  "sources": [
+    {
+      "source": "mattpocock/skills",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "tagLabel": "v1.3.2-25-gfe3b143",
+      "skills": [
+        "codebase-design",
+        "domain-modeling",
+        "grill-me",
+        "grill-with-docs",
+        "grilling",
+        "handoff",
+        "improve-codebase-architecture",
+        "pocock-implement-spec",
+        "prototype",
+        "research",
+        "retro",
+        "teach",
+        "to-questionnaire",
+        "to-spec",
+        "to-tickets",
+        "triage",
+        "wait-what",
+        "wayfinder",
+        "wizard",
+        "writing-for-agents"
+      ]
+    },
+    {
+      "source": "cursor/plugins",
+      "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
+      "tagLabel": null,
+      "skills": [
+        "architect",
+        "arena",
+        "benchmark-checklist",
+        "blast-radius",
+        "bro",
+        "correct",
+        "figure-it-out",
+        "how",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "no-comments",
+        "poteto-mode",
+        "principle-attack-the-premise",
+        "principle-boundary-discipline",
+        "principle-build-the-lever",
+        "principle-encode-lessons-in-structure",
+        "principle-exhaust-the-design-space",
+        "principle-experience-first",
+        "principle-explain-the-number",
+        "principle-fix-root-causes",
+        "principle-foundational-thinking",
+        "principle-guard-the-context-window",
+        "principle-laziness-protocol",
+        "principle-make-operations-idempotent",
+        "principle-migrate-callers-then-delete-legacy-apis",
+        "principle-minimize-reader-load",
+        "principle-model-the-domain",
+        "principle-never-block-on-the-human",
+        "principle-outcome-oriented-execution",
+        "principle-prove-it-works",
+        "principle-redesign-from-first-principles",
+        "principle-separate-before-serializing-shared-state",
+        "principle-sequence-verifiable-units",
+        "principle-subtract-before-you-add",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "recall",
+        "reframe",
+        "sharpen",
+        "show-me-your-work",
+        "swarm",
+        "tdd",
+        "technical-writing",
+        "typescript-best-practices",
+        "unslop",
+        "why"
+      ]
+    },
+    {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "tagLabel": "0.6.18",
+      "skills": [
+        "api-and-interface-design",
+        "ci-cd-and-automation",
+        "deprecation-and-migration",
+        "security-and-hardening",
+        "shipping-and-launch"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "networkLoads": [
+    {
+      "skill": "improve-codebase-architecture",
+      "libraries": [
+        "tailwindcss",
+        "mermaid"
+      ],
+      "hosts": [
+        "cdn.tailwindcss.com",
+        "cdn.jsdelivr.net"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "gitleaks"
+    },
+    {
+      "name": "skills",
+      "version": "1.9.1"
+    }
+  ],
+  "hostStepsDone": false
+}
