@@ -1,0 +1,116 @@
+{
+  "surveyCadenceDays": 7,
+  "stages": [
+    {
+      "stage": "Request",
+      "owner": "text in what-next",
+      "skills": [],
+      "runs": "The user's message becomes a Request. A Lessons candidate enters here as a new Request. No skill."
+    },
+    {
+      "stage": "Router",
+      "owner": "ours",
+      "skills": [
+        { "name": "what-next", "pack": "ours", "for": "the next step, the skill that does it, and whether work is small or goes to the Council" }
+      ],
+      "runs": "Small fix or Council, by the Router rule. Shows the status line."
+    },
+    {
+      "stage": "Council",
+      "owner": "ours",
+      "skills": [
+        { "name": "council", "pack": "ours", "for": "comparing the paths of work that is not small" },
+        { "name": "grilling", "pack": "pocock", "for": "a path worker that questions a path" },
+        { "name": "research", "pack": "pocock", "for": "a path worker that reads primary sources" },
+        { "name": "prototype", "pack": "pocock", "for": "a path worker that settles a fork by a throwaway run" },
+        { "name": "codebase-design", "pack": "pocock", "for": "a path worker that weighs module and seam shape" },
+        { "name": "domain-modeling", "pack": "pocock", "for": "a path worker that needs the terms of the domain" }
+      ],
+      "runs": "Scout, path workers, judge, manager. The four Chapters (Architecture, Security, UX/Design, Engineering) are lenses in the briefs."
+    },
+    {
+      "stage": "Gate 1",
+      "owner": "text in council",
+      "skills": [],
+      "runs": "The Gate summary. Asks approval of new outside software. The user picks the path."
+    },
+    {
+      "stage": "Spec",
+      "owner": "pocock",
+      "skills": [
+        { "name": "grill-with-docs", "pack": "pocock", "for": "the questions before a spec, in a repo" },
+        { "name": "grill-me", "pack": "pocock", "for": "the questions before a spec, without a repo" },
+        { "name": "to-spec", "pack": "pocock", "for": "writing the spec as a tracker issue" },
+        { "name": "wayfinder", "pack": "pocock", "for": "work larger than one session" },
+        { "name": "api-and-interface-design", "pack": "osmani", "for": "a spec that touches an interface" },
+        { "name": "deprecation-and-migration", "pack": "osmani", "for": "a spec that removes or migrates something" }
+      ],
+      "runs": "grill-with-docs, then to-spec. The spec is a tracker issue."
+    },
+    {
+      "stage": "Tickets",
+      "owner": "pocock",
+      "skills": [
+        { "name": "to-tickets", "pack": "pocock", "for": "cutting a spec into tickets" },
+        { "name": "triage", "pack": "pocock", "for": "incoming issues" }
+      ],
+      "runs": "Reads the three docs/agents/ files."
+    },
+    {
+      "stage": "Build",
+      "owner": "pstack",
+      "skills": [
+        { "name": "omp-adapter", "pack": "ours", "for": "read first: it maps the Cursor terms of pstack text to omp" },
+        { "name": "poteto-mode", "pack": "pstack", "for": "building one ticket or one small fix; debugging is its Bug fix playbook" },
+        { "name": "implement-spec", "pack": "ours", "for": "building a spec with two or more tickets; only the user starts it" },
+        { "name": "tdd", "pack": "pstack", "for": "test first" },
+        { "name": "architect", "pack": "pstack", "for": "the type shape of one change" },
+        { "name": "arena", "pack": "pstack", "for": "rival solutions to one problem" },
+        { "name": "codebase-design", "pack": "pocock", "for": "module and seam shape" },
+        { "name": "security-and-hardening", "pack": "osmani", "for": "security while building" }
+      ],
+      "runs": "poteto-mode with its playbooks and principles, through the adapter and the agent files."
+    },
+    {
+      "stage": "Review",
+      "owner": "pstack",
+      "skills": [
+        { "name": "interrogate", "pack": "pstack", "for": "reviewing a diff; a finding stays only when a run proves it" },
+        { "name": "blast-radius", "pack": "pstack", "for": "what a change can break" },
+        { "name": "no-comments", "pack": "pstack", "for": "comments that restate the code" },
+        { "name": "benchmark-checklist", "pack": "pstack", "for": "a number that was measured" },
+        { "name": "unslop", "pack": "pstack", "for": "prose" },
+        { "name": "security-and-hardening", "pack": "osmani", "for": "the security review" }
+      ],
+      "runs": "QA is inside Review. The severity triage is text in what-next."
+    },
+    {
+      "stage": "Gate 2",
+      "owner": "text in what-next",
+      "skills": [
+        { "name": "shipping-and-launch", "pack": "osmani", "for": "the launch checklist behind the Gate 2 summary" }
+      ],
+      "runs": "The Gate summary before the Merge. The only Gate of a small fix."
+    },
+    {
+      "stage": "Merge",
+      "owner": "osmani",
+      "skills": [
+        { "name": "ci-cd-and-automation", "pack": "osmani", "for": "CI and the merge" },
+        { "name": "poteto-mode", "pack": "pstack", "for": "the pull request text, by its Opening a PR playbook" },
+        { "name": "technical-writing", "pack": "pstack", "for": "the wording of a pull request, a commit message or a doc" },
+        { "name": "unslop", "pack": "pstack", "for": "prose" }
+      ],
+      "runs": "The user merges. The three host steps are the user's."
+    },
+    {
+      "stage": "Lessons",
+      "owner": "text in what-next",
+      "skills": [
+        { "name": "improve-codebase-architecture", "pack": "pocock", "for": "the architecture survey: explore and report only" },
+        { "name": "correct", "pack": "pstack", "for": "turning a correction into a lesson" }
+      ],
+      "runs": "A lesson goes to docs/guilds/<topic>.md by its own pull request."
+    }
+  ]
+}

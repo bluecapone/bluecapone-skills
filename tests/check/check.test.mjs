@@ -43,6 +43,8 @@ const failingCheck = {
 	enforced: "enforced",
 	"absolute-path": "absolute-path",
 	"old-path": "old-path",
+	"router-table": "router",
+	"router-text": "router",
 };
 for (const [fixture, check] of Object.entries(failingCheck)) {
 	test(`the ${fixture} fixture fails the ${check} check and no other`, () => {
