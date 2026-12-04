@@ -1,0 +1,17 @@
+{
+  "code-review": "Pocock skill, not installed. Review is `interrogate`.",
+  "create-skill": "Cursor skill, not installed.",
+  "debugging-and-error-recovery": "Osmani skill, not installed. Debugging is the Bug fix playbook of `poteto-mode`.",
+  "deslop": "Skill of the cursor-team-kit plugin, not installed. Prose is `unslop`.",
+  "incremental-implementation": "Osmani skill, not installed. Build is `poteto-mode`.",
+  "loop": "Cursor built-in command, not a skill.",
+  "model-invoked": "Not a skill name: an adjective before the word skill.",
+  "observability-and-instrumentation": "Osmani skill, not installed.",
+  "performance-optimization": "Osmani skill, not installed. A measured number is `benchmark-checklist`.",
+  "settings": "Not a skill name: a URL route in an example.",
+  "setup-matt-pocock-skills": "Pocock setup skill, not installed. Setup is `harness-setup`.",
+  "setup-pstack": "pstack setup skill, not installed. Setup is `harness-setup`.",
+  "tmp": "Not a skill name: the temp folder.",
+  "user-invoked": "Not a skill name: an adjective before the word skill.",
+  "visualize": "Cursor command, not a skill."
+}

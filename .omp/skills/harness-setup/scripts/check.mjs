@@ -93,6 +93,36 @@ const checks = {
 	// lstat, so that a dangling link to an old copy also counts.
 	"old-path": () =>
 		data.oldPaths.filter((path) => lstatSync(join(root, path), { throwIfNoEntry: false })).map((path) => `${path} exists`),
+	// Every skill name of the stage table resolves, and pinned text names no missing skill outside the allowed list.
+	// The stage table comes from the repo under check. The allowed list is read beside this script, so in CI it comes from the base branch.
+	// shortcut: a name is found only in the forms below, so a bare `control-ui` is missed; add a form when pinned text routes by a new one.
+	router() {
+		const name = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
+		const forms = [
+			`(?<![\\w/.:<>~\`*-])\`?/(?:[a-z]+:)?${name}\`?(?![\\w/.-])`,
+			`(?:\\*\\*${name}\\*\\*|\`${name}\`)(?: principle)? skill`,
+			`Skill tool with \`/?${name}\``,
+			`(?:\\.\\./|skills/)${name}/SKILL\\.md`,
+			`skill://${name}`,
+		].map((form) => new RegExp(form, "g"));
+		const allowed = JSON.parse(readFileSync(new URL("../../what-next/allowed-names.json", import.meta.url), "utf8"));
+		const locked = new Set(lock().map(([skill]) => skill));
+		const has = (dir, skill) => existsSync(join(root, dir, skill, "SKILL.md"));
+		const pinned = (skill) => has(".agents/skills", skill) || has(".agents/skills", `principle-${skill}`);
+		const table = JSON.parse(read(".omp/skills/what-next/stages.json")).stages.flatMap((row) => row.skills.map((skill) => skill.name));
+		const named = new Map();
+		for (const path of files(".agents/skills").filter((path) => path.endsWith(".md")))
+			for (const form of forms)
+				for (const match of read(path).matchAll(form)) named.set(match.slice(1).find(Boolean), path);
+		return [
+			...[...new Set(table)]
+				.filter((skill) => !has(".omp/skills", skill) && !(has(".agents/skills", skill) && locked.has(skill)))
+				.map((skill) => `the stage table names ${skill}, which is not our skill and not a pinned skill in the lock`),
+			...[...named]
+				.filter(([skill]) => !has(".omp/skills", skill) && !pinned(skill) && !Object.hasOwn(allowed, skill))
+				.map(([skill, path]) => `${path} names ${skill}, which is not installed and not in the allowed list`),
+		];
+	},
 };
 
 let failed = false;
