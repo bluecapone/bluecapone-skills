@@ -1,6 +1,6 @@
 #!/bin/sh
 # doctor: the verify step of harness-setup, run alone. Read-only. Usage: doctor.sh, from any folder of the repo.
-# It runs the check script on the working tree and reports each guard at commit.
+# It runs the check script on the working tree, reports each guard at commit and prints the status block.
 # The exit status is the status of the check script. A guard that is missing is reported and does not change it.
 scripts=$(cd "$(dirname "$0")" && pwd)
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -23,4 +23,6 @@ if grep -qs 'harness-setup/scripts/ci.sh' .github/workflows/*.yml .gitlab-ci.yml
 else
 	echo "MISSING ci: no CI file runs harness-setup/scripts/ci.sh"
 fi
+echo
+node "$scripts/setup.mjs" status
 exit $status

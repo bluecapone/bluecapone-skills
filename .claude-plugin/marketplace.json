@@ -33,7 +33,7 @@
       "description": "Hybrid Pocock + pstack development flow: installer (Pocock planning skills, pstack plugin, model rule) and /implement-spec, which builds every ready ticket in parallel with /pstack:poteto-mode.",
       "source": "./",
       "strict": false,
-      "skills": ["./skills/hybrid-dev-skills/hybrid-dev-setup", "./skills/hybrid-dev-skills/implement-spec"],
+      "skills": ["./skills/hybrid-dev-skills/implement-spec"],
       "category": "development"
     },
     {

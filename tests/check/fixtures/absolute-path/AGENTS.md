@@ -1,8 +1,7 @@
 # Scratch repo
 
-## Path council
+## Router
 
-Every new task runs a council first.
+The Router decides whether a Council runs.
 
 Vault: /home/someone/vault
-Source: .

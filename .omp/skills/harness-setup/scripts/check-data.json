@@ -1,6 +1,8 @@
 {
   "alwaysOnBudgetBytes": 2000,
-  "agentsHeading": "## Path council",
+  "agentsHeading": "## Router",
+  "oldAgentsHeading": "## Path council",
+  "modelRunPassed": false,
   "oldPaths": [
     ".agents/skills/hybrid-dev-setup",
     ".agents/skills/implement-spec",
@@ -12,6 +14,8 @@
     ".claude/skills/long-term-effect",
     ".claude/skills/path-council",
     ".claude/skills/what-skill",
-    ".claude/hybrid-dev-allow"
+    ".claude/hybrid-dev-allow",
+    ".claude/rules/path-council.md",
+    ".agents/rules/path-council.md"
   ]
 }

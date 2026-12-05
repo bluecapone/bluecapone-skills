@@ -3,10 +3,10 @@
 // Prints one line per check and exits 1 when a check fails.
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { RULE_DIR, agentsSection, alwaysOnBytes, data } from "./always-on.mjs";
 import { configText } from "./rules.mjs";
 
 const root = process.argv[2] ?? ".";
-const data = JSON.parse(readFileSync(new URL("check-data.json", import.meta.url), "utf8"));
 
 const POCOCK_COPY = ".agents/skills/pocock-implement-spec/SKILL.md";
 // Pinned Pocock text that our implement-spec depends on: the key that hides the copy from
@@ -17,7 +17,6 @@ const ANCHORS = [
 	"calls the Skill tool with `tdd` to build the ticket",
 	"7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch",
 ];
-const RULE_DIR = ".omp/rules";
 const HARNESS_TEXT_DIRS = [".omp/agents", RULE_DIR, ".omp/skills"];
 
 const stat = (path) => statSync(join(root, path));
@@ -31,21 +30,9 @@ const files = (dir) =>
 				.filter((path) => stat(path).isFile())
 		: [];
 
-// The harness section of AGENTS.md runs from its heading to the next heading of the same or a higher level.
-// shortcut: a "#" line inside a code fence also ends the section; skip fences when a harness section holds one.
-function agentsSection() {
-	const lines = read("AGENTS.md").split("\n");
-	const start = lines.indexOf(data.agentsHeading);
-	if (start < 0) throw new Error(`AGENTS.md has no "${data.agentsHeading}" section`);
-	const level = data.agentsHeading.match(/^#+/)[0].length;
-	const nextHeading = new RegExp(`^#{1,${level}} `);
-	const end = lines.findIndex((line, i) => i > start && nextHeading.test(line));
-	return lines.slice(start, end < 0 ? lines.length : end).join("\n");
-}
-
 // Harness text is the prose a model reads: the AGENTS.md section and the Markdown files of our own folders.
 const harnessText = () => [
-	["AGENTS.md", agentsSection()],
+	["AGENTS.md", agentsSection(root)],
 	...HARNESS_TEXT_DIRS.flatMap(files)
 		.filter((path) => path.endsWith(".md"))
 		.map((path) => [path, read(path)]),
@@ -98,7 +85,7 @@ const checks = {
 		return ANCHORS.filter((anchor) => !text.includes(anchor)).map((anchor) => `${POCOCK_COPY} lacks "${anchor}"`);
 	},
 	"always-on"() {
-		const bytes = files(RULE_DIR).reduce((sum, path) => sum + stat(path).size, Buffer.byteLength(agentsSection()));
+		const bytes = alwaysOnBytes(root);
 		return bytes > data.alwaysOnBudgetBytes ? [`the always-on text is ${bytes} bytes, the budget is ${data.alwaysOnBudgetBytes}`] : [];
 	},
 	enforced: () =>
@@ -111,8 +98,6 @@ const checks = {
 		harnessText().flatMap(([path, text]) =>
 			(text.match(/^.*\b(Source|Vault):[ \t]*[/~].*$/gm) ?? []).map((line) => `${path} holds "${line.trim()}"`),
 		),
-	// shortcut: check-data.json leaves out .claude/rules/path-council.md and .agents/rules/path-council.md,
-	// which the harness branch still tracks; add both in the commit that removes them.
 	// lstat, so that a dangling link to an old copy also counts.
 	"old-path": () =>
 		data.oldPaths.filter((path) => lstatSync(join(root, path), { throwIfNoEntry: false })).map((path) => `${path} exists`),
