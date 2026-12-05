@@ -82,7 +82,10 @@ const pocockText = readFileSync(join(here, "../check/fixtures/base/.agents/skill
 	"name: implement-spec\ndescription: Stands for the pinned Pocock skill.",
 );
 const pocockCommit = commit(newRepo(join(upstream, POCOCK)), { "skills/engineering/implement-spec/SKILL.md": pocockText });
+// The generated copies under harness/ sort first, as upstream, so only the subpath form of B10 installs the pinned text.
 const pstackCommit = commit(newRepo(join(upstream, PSTACK)), {
+	"harness/pstack/claude-code/skills/poteto-mode/SKILL.md": skill("poteto-mode", "The generated text."),
+	"harness/pstack/claude-code/skills/tdd/SKILL.md": skill("tdd", "The generated text."),
 	"pstack/skills/poteto-mode/SKILL.md": skill("poteto-mode", "The first text."),
 	"pstack/skills/tdd/SKILL.md": skill("tdd", "The first text."),
 });
@@ -93,7 +96,7 @@ for (const path of [".omp/skills", ".omp/agents", ".omp/rules", ".github/workflo
 	cpSync(join(repo, path), join(harness, path), { recursive: true });
 cpSync(join(here, "../check/fixtures/base/.omp/skills/what-next/stages.json"), join(harness, ".omp/skills/what-next/stages.json"));
 must(run("npx", ["skills@1.9.1", "add", `${POCOCK}#${pocockCommit}`, "--skill", "implement-spec", "--rename", "pocock-implement-spec", "-a", "pi", "-y"], harness));
-must(run("npx", ["skills@1.9.1", "add", `${PSTACK}#${pstackCommit}`, "--skill", "poteto-mode", "--skill", "tdd", "-a", "pi", "-y"], harness));
+must(run("npx", ["skills@1.9.1", "add", `${PSTACK}/pstack#${pstackCommit}`, "--skill", "poteto-mode", "--skill", "tdd", "-a", "pi", "-y"], harness));
 const harnessRecord = {
 	...JSON.parse(readFileSync(join(repo, RECORD), "utf8")),
 	sources: [

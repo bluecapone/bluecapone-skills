@@ -29,6 +29,8 @@ const CI_COMMAND = "harness-setup/scripts/ci.sh";
 const OMP_SETTINGS = ["task.isolation.enabled", "task.isolation.merge", "async.enabled"];
 const USER_SKILL_DIRS = [".omp/agent/skills", ".agents/skills", ".claude/skills"];
 const PSTACK_PLUGIN = "pstack@cursor-plugins";
+// B10: the plain form installs the generated copies under harness/, so pstack goes in through its subpath.
+const ADD_SPEC = { "cursor/plugins": "cursor/plugins/pstack" };
 const APPROVE = `node ${SCRIPTS}/approve.mjs`;
 
 // A stop that the user can act on: its message is printed with no stack.
@@ -110,8 +112,9 @@ function requireCleanTree(step) {
 // One add per source, with the names it installs as [installed name, upstream name]. A renamed copy takes an add of its own.
 function addSource(cwd, version, sourceName, commit, names) {
 	const add = (skills, rename) => {
-		const args = [`skills@${version}`, "add", `${sourceName}#${commit}`, ...skills.flatMap((skill) => ["--skill", skill]), ...rename, "-a", "pi", "-y"];
-		console.log(`  npx skills@${version} add ${sourceName}#${commit}: ${rename[1] ?? `${skills.length} names`}`);
+		const spec = `${ADD_SPEC[sourceName] ?? sourceName}#${commit}`;
+		const args = [`skills@${version}`, "add", spec, ...skills.flatMap((skill) => ["--skill", skill]), ...rename, "-a", "pi", "-y"];
+		console.log(`  npx skills@${version} add ${spec}: ${rename[1] ?? `${skills.length} names`}`);
 		must("npx", args, { cwd });
 	};
 	const plain = names.filter(([name, upstream]) => name === upstream).map(([name]) => name);
