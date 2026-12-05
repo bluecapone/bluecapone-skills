@@ -21,16 +21,8 @@
       "category": "productivity"
     },
     {
-      "name": "what-skill",
-      "description": "Recommend which skill from the five software-development packs (Pocock, Osmani, pstack, gstack, superpowers) fits a coding task and print the exact install command.",
-      "source": "./",
-      "strict": false,
-      "skills": ["./skills/what-skill"],
-      "category": "productivity"
-    },
-    {
       "name": "hybrid-dev-skills",
-      "description": "Hybrid Pocock + pstack development flow: installer (Pocock planning skills, pstack plugin, model rule) and /implement-spec, which builds every ready ticket in parallel with /pstack:poteto-mode.",
+      "description": "Hybrid Pocock + pstack development flow: /implement-spec builds every ready ticket in parallel with /pstack:poteto-mode.",
       "source": "./",
       "strict": false,
       "skills": ["./skills/hybrid-dev-skills/implement-spec"],
@@ -42,14 +34,6 @@
       "source": "./",
       "strict": false,
       "skills": ["./skills/long-term-effect"],
-      "category": "development"
-    },
-    {
-      "name": "path-council",
-      "description": "Council before a task whose path is open: a scout lists the paths, path workers research each one into journals, and a judge recommends one blind; with an installer for a department repo.",
-      "source": "./",
-      "strict": false,
-      "skills": ["./skills/path-council"],
       "category": "development"
     }
   ]

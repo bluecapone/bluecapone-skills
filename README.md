@@ -11,8 +11,7 @@ marketplace (one plugin per skill) and an `npx skills` source.
 npx skills add bluecapone/bluecapone-skills                        # all skills
 npx skills add bluecapone/bluecapone-skills -s nlm-research        # one skill
 npx skills add bluecapone/bluecapone-skills -s super-productivity
-npx skills add bluecapone/bluecapone-skills -s what-skill
-npx skills add bluecapone/bluecapone-skills -s hybrid-dev-setup -s implement-spec
+npx skills add bluecapone/bluecapone-skills -s implement-spec
 ```
 
 `npx skills` only copies/symlinks each skill's files (`SKILL.md` + scripts)
@@ -25,7 +24,6 @@ dependency resolver; per-skill setup below is manual, one-time, per machine.
 /plugin marketplace add bluecapone/bluecapone-skills
 /plugin install nlm-research@bluecapone-skills
 /plugin install super-productivity@bluecapone-skills
-/plugin install what-skill@bluecapone-skills
 /plugin install hybrid-dev-skills@bluecapone-skills
 ```
 
@@ -101,40 +99,18 @@ Requirements:
 See [`skills/super-productivity/SKILL.md`](skills/super-productivity/SKILL.md)
 and [`skills/super-productivity/scripts/sp-api.sh`](skills/super-productivity/scripts/sp-api.sh).
 
-### what-skill
-
-Recommends which skill from the five software-development packs (Matt Pocock
-skills, Addy Osmani agent-skills, pstack, gstack, superpowers) fits a coding
-task, and gives the exact install command. Other skills go to `find-skills`.
-
-- [`skills/what-skill/SKILL.md`](skills/what-skill/SKILL.md): the skill definition
-- [`skills/what-skill/scripts/build-catalog.py`](skills/what-skill/scripts/build-catalog.py): regenerates the catalog from local clones
-- [`skills/what-skill/references/`](skills/what-skill/references/): `catalog.md` (generated) and `packs.md` (pack comparison)
-
-Setup: none to use it. Refreshing the catalog needs `python3`, the local
-clones, and network access (each source is checked to be public on GitHub).
-
 ### hybrid-dev-skills
 
 A hybrid development flow over two upstream packs: Matt Pocock skills own
 ideas, spec and tickets; the pstack Claude Code plugin builds
 (`/pstack:poteto-mode`) and reviews (`/pstack:interrogate`). The
-`hybrid-dev-skills` pack holds two skills: `hybrid-dev-setup` names the owner
-of each stage and installs the setup; `/implement-spec` builds a spec's
+`hybrid-dev-skills` pack holds `/implement-spec`, which builds a spec's
 tickets, one poteto-mode implementer per ready ticket, in parallel.
 
-- [`skills/hybrid-dev-skills/hybrid-dev-setup/SKILL.md`](skills/hybrid-dev-skills/hybrid-dev-setup/SKILL.md): stage owners and known gaps
-- [`skills/hybrid-dev-skills/hybrid-dev-setup/scripts/install.sh`](skills/hybrid-dev-skills/hybrid-dev-setup/scripts/install.sh): installs 12 Pocock skills (planning plus ask-matt) and the pstack plugin, removes the rest, writes the global `~/.claude/rules/pstack-models.md` (opus/sonnet medium) when it is missing
 - [`skills/hybrid-dev-skills/implement-spec/SKILL.md`](skills/hybrid-dev-skills/implement-spec/SKILL.md): parallel per-ticket implementers, then interrogate
 
-Setup: run `bash <hybrid-dev-setup dir>/scripts/install.sh` (from wherever
-the skill is installed) in the target repo root. It needs `node`/`npx`, the
-`claude` CLI and GitHub access. Installing the Claude Code plugin alone does
-not install the upstream Pocock skills or the pstack plugin.
-
-Update: run `bash <hybrid-dev-setup dir>/scripts/install.sh --update`. It runs
-`npx skills update -p -y` and `claude plugin update pstack@cursor-plugins -s
-project`, writes the model rule if it is missing, then checks every skill's source.
+Setup: install the Matt Pocock planning skills and the pstack plugin
+yourself; this pack does not install them.
 
 ### long-term-effect
 
@@ -155,31 +131,9 @@ missing, run `bash skills/long-term-effect/scripts/install.sh`. It needs
 missing, then copies the rule to `~/.claude/rules/` and `~/.omp/agent/rules/`.
 Run it again after the skill changes.
 
-### path-council
-
-Runs a council before a task whose path is open. A scout lists the distinct
-paths, one path worker per path researches it and writes a path journal, and a
-judge compares the journals blind and recommends one path. The department
-manager decides and starts the work. The council never decides and never does
-the task. Its journals and comparisons are kept in an Obsidian vault.
-
-- [`skills/path-council/SKILL.md`](skills/path-council/SKILL.md): the method, the briefs and the vault record
-- [`skills/path-council/rule.md`](skills/path-council/rule.md): the always-on rule
-- [`skills/path-council/council-worker.md`](skills/path-council/council-worker.md): the omp agent for the scout and the path workers; it sets their model role
-- [`skills/path-council/council-lead.md`](skills/path-council/council-lead.md): the omp agent for the council manager and the judge; it keeps them on the `default` model role, with no prewalk hand-off
-- [`skills/path-council/lessons.md`](skills/path-council/lessons.md): lessons, added by pull request only
-- [`skills/path-council/scripts/install.sh`](skills/path-council/scripts/install.sh): the installer
-- [`skills/path-council/scripts/council-models.sh`](skills/path-council/scripts/council-models.sh): the models check; reads the omp session files and reports the model each council agent ran on (needs `jq`)
-
-Setup: run `bash skills/path-council/scripts/install.sh <repo> --check` in the
-department repo to see what is installed and what is missing; it changes
-nothing. When something is missing, run
-`bash skills/path-council/scripts/install.sh <repo> --vault <path>`, then commit
-the new files in that repo. It needs Bash and coreutils only. In this repo the installer skips the copy, because the source is already here. After that the copy updates itself: before each council the department runs `install.sh <repo> --refresh`, which installs again from the clone named on the `Source:` line of the section.
-
 ## Quality checks
 
 ```bash
 scripts/lint-skill.sh   # validates SKILL.md frontmatter (name/description) against the spec
-bash skills/path-council/scripts/install.sh . --check   # this repo's own path-council rule and agent copies are current
+node .omp/skills/harness-setup/scripts/check.mjs .   # this repo's harness checks
 ```
