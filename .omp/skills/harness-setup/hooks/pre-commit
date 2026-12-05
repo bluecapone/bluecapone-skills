@@ -1,0 +1,24 @@
+#!/bin/sh
+# The guard at commit. harness-setup points core.hooksPath of the repo at this folder.
+# It runs the check script on the staged tree and gitleaks on the staged changes.
+# A tool that is missing is reported and the commit goes on.
+root=$(git rev-parse --show-toplevel) || exit 1
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+status=0
+
+# The checks read the index, not the working tree, so they see what the commit holds.
+# shortcut: exports every tracked file; export only the files the checks read when a repo makes this slow.
+git checkout-index --all --prefix="$tmp/" || exit 1
+if command -v node >/dev/null; then
+	node "$root/.omp/skills/harness-setup/scripts/check.mjs" "$tmp" || status=1
+else
+	echo "MISSING node: the check script did not run"
+fi
+
+if command -v gitleaks >/dev/null; then
+	gitleaks git --pre-commit --staged --redact --verbose --no-banner "$root" || status=1
+else
+	echo "MISSING gitleaks: the secrets scan did not run"
+fi
+exit $status

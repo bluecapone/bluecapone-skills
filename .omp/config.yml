@@ -1,0 +1,221 @@
+# Written by .omp/skills/harness-setup/scripts/approve.mjs from .omp/approval-record.json.
+# Do not edit: the check script fails when this file and the record differ.
+tools:
+   approval:
+      eval: prompt
+   restrictedFolders:
+      - "~/.omp"
+      - "~/.agents"
+      - "~/.claude"
+bash:
+   patterns:
+      - match: "harness-canary*"
+        approval: deny
+      - match: "node *approve.mjs *"
+        approval: deny
+      - match: "npm -g*"
+        approval: deny
+      - match: "npm * -g*"
+        approval: deny
+      - match: "npm --global*"
+        approval: deny
+      - match: "npm * --global*"
+        approval: deny
+      - match: "pnpm -g*"
+        approval: deny
+      - match: "pnpm * -g*"
+        approval: deny
+      - match: "pnpm --global*"
+        approval: deny
+      - match: "pnpm * --global*"
+        approval: deny
+      - match: "yarn -g*"
+        approval: deny
+      - match: "yarn * -g*"
+        approval: deny
+      - match: "yarn --global*"
+        approval: deny
+      - match: "yarn * --global*"
+        approval: deny
+      - match: "bun -g*"
+        approval: deny
+      - match: "bun * -g*"
+        approval: deny
+      - match: "bun --global*"
+        approval: deny
+      - match: "bun * --global*"
+        approval: deny
+      - match: "npx -g*"
+        approval: deny
+      - match: "npx * -g*"
+        approval: deny
+      - match: "npx --global*"
+        approval: deny
+      - match: "npx * --global*"
+        approval: deny
+      - match: "skills -g*"
+        approval: deny
+      - match: "skills * -g*"
+        approval: deny
+      - match: "skills --global*"
+        approval: deny
+      - match: "skills * --global*"
+        approval: deny
+      - match: "npx skills@1.9.1 add mattpocock/skills*fe3b143d813e0d9f0b22531e4e4c5f239745d643 *"
+        approval: allow
+      - match: "npx skills@1.9.1 add 'mattpocock/skills*fe3b143d813e0d9f0b22531e4e4c5f239745d643' *"
+        approval: allow
+      - match: "npx skills@1.9.1 add cursor/plugins*43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9 *"
+        approval: allow
+      - match: "npx skills@1.9.1 add 'cursor/plugins*43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9' *"
+        approval: allow
+      - match: "npx skills@1.9.1 add addyosmani/agent-skills*e997ac5b9a74eab332d5e9793bb38a38c8cfdd74 *"
+        approval: allow
+      - match: "npx skills@1.9.1 add 'addyosmani/agent-skills*e997ac5b9a74eab332d5e9793bb38a38c8cfdd74' *"
+        approval: allow
+      - match: "skills add"
+        approval: deny
+      - match: "skills add *"
+        approval: deny
+      - match: "skills a"
+        approval: deny
+      - match: "skills a *"
+        approval: deny
+      - match: "skills update"
+        approval: deny
+      - match: "skills update *"
+        approval: deny
+      - match: "skills upgrade"
+        approval: deny
+      - match: "skills upgrade *"
+        approval: deny
+      - match: "skills experimental_install"
+        approval: deny
+      - match: "skills experimental_install *"
+        approval: deny
+      - match: "skills install"
+        approval: deny
+      - match: "skills install *"
+        approval: deny
+      - match: "skills i"
+        approval: deny
+      - match: "skills i *"
+        approval: deny
+      - match: "skills experimental_sync"
+        approval: deny
+      - match: "skills experimental_sync *"
+        approval: deny
+      - match: "skills sync"
+        approval: deny
+      - match: "skills sync *"
+        approval: deny
+      - match: "npx skills@1.9.1 add"
+        approval: deny
+      - match: "npx skills@1.9.1 add *"
+        approval: deny
+      - match: "npx skills@1.9.1 a"
+        approval: deny
+      - match: "npx skills@1.9.1 a *"
+        approval: deny
+      - match: "npx skills@1.9.1 update"
+        approval: deny
+      - match: "npx skills@1.9.1 update *"
+        approval: deny
+      - match: "npx skills@1.9.1 upgrade"
+        approval: deny
+      - match: "npx skills@1.9.1 upgrade *"
+        approval: deny
+      - match: "npx skills@1.9.1 experimental_install"
+        approval: deny
+      - match: "npx skills@1.9.1 experimental_install *"
+        approval: deny
+      - match: "npx skills@1.9.1 install"
+        approval: deny
+      - match: "npx skills@1.9.1 install *"
+        approval: deny
+      - match: "npx skills@1.9.1 i"
+        approval: deny
+      - match: "npx skills@1.9.1 i *"
+        approval: deny
+      - match: "npx skills@1.9.1 experimental_sync"
+        approval: deny
+      - match: "npx skills@1.9.1 experimental_sync *"
+        approval: deny
+      - match: "npx skills@1.9.1 sync"
+        approval: deny
+      - match: "npx skills@1.9.1 sync *"
+        approval: deny
+      - match: "omp plugin install"
+        approval: deny
+      - match: "omp plugin install *"
+        approval: deny
+      - match: "omp plugin link"
+        approval: deny
+      - match: "omp plugin link *"
+        approval: deny
+      - match: "omp plugin upgrade"
+        approval: deny
+      - match: "omp plugin upgrade *"
+        approval: deny
+      - match: "omp plugin marketplace"
+        approval: deny
+      - match: "omp plugin marketplace *"
+        approval: deny
+      - match: "cargo install"
+        approval: deny
+      - match: "cargo install *"
+        approval: deny
+      - match: "go install"
+        approval: deny
+      - match: "go install *"
+        approval: deny
+      - match: "pipx install"
+        approval: deny
+      - match: "pipx install *"
+        approval: deny
+      - match: "uv tool install"
+        approval: deny
+      - match: "uv tool install *"
+        approval: deny
+      - match: "yarn global"
+        approval: deny
+      - match: "yarn global *"
+        approval: deny
+      - match: "npm install *"
+        approval: deny
+      - match: "npm i *"
+        approval: deny
+      - match: "npm add *"
+        approval: deny
+      - match: "pnpm add *"
+        approval: deny
+      - match: "pnpm install *"
+        approval: deny
+      - match: "pnpm i *"
+        approval: deny
+      - match: "yarn add *"
+        approval: deny
+      - match: "bun add *"
+        approval: deny
+      - match: "bun install *"
+        approval: deny
+      - match: "bun i *"
+        approval: deny
+      - match: "pip install *"
+        approval: deny
+      - match: "pip3 install *"
+        approval: deny
+      - match: "uv add *"
+        approval: deny
+      - match: "uv pip install *"
+        approval: deny
+      - match: "cargo add *"
+        approval: deny
+      - match: "go get *"
+        approval: deny
+      - match: "npx skills@1.9.1"
+        approval: allow
+      - match: "npx skills@1.9.1 *"
+        approval: allow
+      - match: "npx *"
+        approval: deny

@@ -1,0 +1,13 @@
+# Runs the check of the target branch on the change of a merge request.
+# GitLab reads this file from the merge request branch, so the merge rights of the host carry the weight.
+# Keep the commands as the last lines of this file: the test runs them.
+harness-check:
+  image: node:lts
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - git fetch -q origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - git checkout -q FETCH_HEAD
+    - sh .omp/skills/harness-setup/scripts/ci.sh "$CI_COMMIT_SHA"

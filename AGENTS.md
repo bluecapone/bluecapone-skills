@@ -1,7 +1,6 @@
-## Path council
+## Router
 
-Every new task runs a council first. See `skills/path-council/SKILL.md`.
+The Router decides whether a Council runs. See `.omp/skills/what-next/SKILL.md`.
 
 Vault: vault
-Source: .
 Extra criteria: none

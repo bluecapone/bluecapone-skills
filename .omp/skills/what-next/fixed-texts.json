@@ -1,0 +1,25 @@
+{
+  "use": "Fixed guard texts. Quote them word for word and fill only the <slots>. Where a text has `open` and `done`, read `hostStepsDone` in .omp/approval-record.json: true is `done`, anything else is `open`.",
+  "sessionProbe": {
+    "command": "harness-canary",
+    "when": "Once at session start, run the command with the bash tool and no arguments. The answer `Blocked by bash pattern: harness-canary*` means the rules of `.omp/config.yml` are loaded: say nothing. Any other answer, such as `harness-canary: command not found`, means they are not loaded: show `notLoaded` once and go on with the work.",
+    "notLoaded": "Guards: the omp rules of this repo are NOT loaded, so no forbidden command is refused at the act. omp may have started in a subfolder. Run `doctor`."
+  },
+  "gate1Guards": {
+    "use": "One paragraph in the Gate 1 summary: `byCode`, then `tripwireOnly`, then `notCovered`.",
+    "byCode": {
+      "open": "Guards: tripwire at the act, advice at commit. By code: nothing holds yet, because the three host steps (a protected default branch, a required check, approval by an identity the agent cannot use) are not done for this repo.",
+      "done": "Guards. Enforced by code: the required CI check runs from the base branch and fails a secret and any source, skill name or dependency that is not in the approval record, and only an identity the agent cannot use merges."
+    },
+    "tripwireOnly": {
+      "open": "Tripwire only: the omp rules refuse an unapproved install, a global install and an unlisted `npx <package>` at the act; the pre-commit hook and the CI check scan for secrets and fail a source, skill name or dependency that is not in the approval record, and the agent's own credentials can pass both.",
+      "done": "Tripwire only: the omp rules at the act, which switch off with no message when omp starts in a subfolder, and the pre-commit hook, which a fresh clone lacks until setup runs."
+    },
+    "notCovered": "Not covered: `curl`; a new service endpoint in code; an MCP server in the user's config; a user-scope install written with a variable; a shell redirect into a restricted folder; command text hidden behind `env`, `bash -c` or a variable."
+  },
+  "squadLastLine": {
+    "use": "The last line of a Squad's final answer. Rules: the result of the session probe. Hook: set when `git config --get core.hooksPath` prints a path.",
+    "open": "Guards: tripwire at the act, advice at commit. Rules: <loaded | NOT loaded>. Hook: <set | NOT set>.",
+    "done": "Guards: enforced at the merge, tripwire at the act. Rules: <loaded | NOT loaded>. Hook: <set | NOT set>."
+  }
+}

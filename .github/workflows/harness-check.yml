@@ -1,0 +1,21 @@
+# Runs the check of the base branch on the change of a pull request.
+# pull_request_target: GitHub reads this file from the base branch, so a pull request cannot weaken it.
+# The job runs code of the base branch only. Keep the commands as the last lines of this file: the test runs them.
+name: harness-check
+on: pull_request_target
+permissions:
+  contents: read
+jobs:
+  harness-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the base-branch check on the change
+        env:
+          TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git init -q .
+          git fetch -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "$BASE" "$HEAD"
+          git checkout -q "$BASE"
+          sh .omp/skills/harness-setup/scripts/ci.sh "$HEAD"
