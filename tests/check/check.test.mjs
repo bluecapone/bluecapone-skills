@@ -60,3 +60,12 @@ test("the word enforced passes once the host steps are done", () => {
 	writeFileSync(recordPath, JSON.stringify({ ...record, hostStepsDone: true }));
 	assert.deepEqual(run(dir), { status: 0, failed: [] });
 });
+
+test("a locked skill with no project folder passes the router, since it may live at user scope", () => {
+	const dir = scratch();
+	const stagesPath = join(dir, ".omp/skills/what-next/stages.json");
+	const stages = JSON.parse(readFileSync(stagesPath, "utf8"));
+	stages.stages[0].skills.push({ name: "poteto-mode" });
+	writeFileSync(stagesPath, JSON.stringify(stages));
+	assert.deepEqual(run(dir), { status: 0, failed: [] });
+});

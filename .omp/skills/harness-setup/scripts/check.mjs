@@ -103,6 +103,7 @@ const checks = {
 		data.oldPaths.filter((path) => lstatSync(join(root, path), { throwIfNoEntry: false })).map((path) => `${path} exists`),
 	// Every skill name of the stage table resolves, and pinned text names no missing skill outside the allowed list.
 	// The stage table comes from the repo under check. The allowed list is read beside this script, so in CI it comes from the base branch.
+	// A locked skill may live at user scope instead of .agents/skills, so the lock alone resolves it.
 	// shortcut: a name is found only in the forms below, so a bare `control-ui` is missed; add a form when pinned text routes by a new one.
 	router() {
 		const name = "([a-z][a-z0-9]*(?:-[a-z0-9]+)*)";
@@ -116,7 +117,7 @@ const checks = {
 		const allowed = JSON.parse(readFileSync(new URL("../../what-next/allowed-names.json", import.meta.url), "utf8"));
 		const locked = new Set(lock().map(([skill]) => skill));
 		const has = (dir, skill) => existsSync(join(root, dir, skill, "SKILL.md"));
-		const pinned = (skill) => has(".agents/skills", skill) || has(".agents/skills", `principle-${skill}`);
+		const pinned = (skill) => locked.has(skill) || has(".agents/skills", skill) || has(".agents/skills", `principle-${skill}`);
 		const table = JSON.parse(read(".omp/skills/what-next/stages.json")).stages.flatMap((row) => row.skills.map((skill) => skill.name));
 		const named = new Map();
 		for (const path of files(".agents/skills").filter((path) => path.endsWith(".md")))
@@ -124,7 +125,7 @@ const checks = {
 				for (const match of read(path).matchAll(form)) named.set(match.slice(1).find(Boolean), path);
 		return [
 			...[...new Set(table)]
-				.filter((skill) => !has(".omp/skills", skill) && !(has(".agents/skills", skill) && locked.has(skill)))
+				.filter((skill) => !has(".omp/skills", skill) && !locked.has(skill))
 				.map((skill) => `the stage table names ${skill}, which is not our skill and not a pinned skill in the lock`),
 			...[...named]
 				.filter(([skill]) => !has(".omp/skills", skill) && !pinned(skill) && !Object.hasOwn(allowed, skill))
