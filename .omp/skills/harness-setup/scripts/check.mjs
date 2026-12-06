@@ -117,7 +117,7 @@ const checks = {
 		const allowed = JSON.parse(readFileSync(new URL("../../what-next/allowed-names.json", import.meta.url), "utf8"));
 		const locked = new Set(lock().map(([skill]) => skill));
 		const has = (dir, skill) => existsSync(join(root, dir, skill, "SKILL.md"));
-		const pinned = (skill) => locked.has(skill) || has(".agents/skills", skill) || has(".agents/skills", `principle-${skill}`);
+		const pinned = (skill) => [skill, `principle-${skill}`].some((name) => locked.has(name) || has(".agents/skills", name));
 		const table = JSON.parse(read(".omp/skills/what-next/stages.json")).stages.flatMap((row) => row.skills.map((skill) => skill.name));
 		const named = new Map();
 		for (const path of files(".agents/skills").filter((path) => path.endsWith(".md")))
