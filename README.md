@@ -11,6 +11,7 @@ marketplace (one plugin per skill) and an `npx skills` source.
 npx skills add bluecapone/bluecapone-skills                        # all skills
 npx skills add bluecapone/bluecapone-skills -s nlm-research        # one skill
 npx skills add bluecapone/bluecapone-skills -s super-productivity
+npx skills add bluecapone/bluecapone-skills -s what-skill
 npx skills add bluecapone/bluecapone-skills -s implement-spec
 ```
 
@@ -24,6 +25,7 @@ dependency resolver; per-skill setup below is manual, one-time, per machine.
 /plugin marketplace add bluecapone/bluecapone-skills
 /plugin install nlm-research@bluecapone-skills
 /plugin install super-productivity@bluecapone-skills
+/plugin install what-skill@bluecapone-skills
 /plugin install hybrid-dev-skills@bluecapone-skills
 ```
 
@@ -98,6 +100,19 @@ Requirements:
 
 See [`skills/super-productivity/SKILL.md`](skills/super-productivity/SKILL.md)
 and [`skills/super-productivity/scripts/sp-api.sh`](skills/super-productivity/scripts/sp-api.sh).
+
+### what-skill
+
+Recommends which skill from the five software-development packs (Matt Pocock
+skills, Addy Osmani agent-skills, pstack, gstack, superpowers) fits a coding
+task, and gives the exact install command. Other skills go to `find-skills`.
+
+- [`skills/what-skill/SKILL.md`](skills/what-skill/SKILL.md): the skill definition
+- [`skills/what-skill/scripts/build-catalog.py`](skills/what-skill/scripts/build-catalog.py): regenerates the catalog from local clones
+- [`skills/what-skill/references/`](skills/what-skill/references/): `catalog.md` (generated) and `packs.md` (pack comparison)
+
+Setup: none to use it. Refreshing the catalog needs `python3`, the local
+clones, and network access (each source is checked to be public on GitHub).
 
 ### hybrid-dev-skills
 
