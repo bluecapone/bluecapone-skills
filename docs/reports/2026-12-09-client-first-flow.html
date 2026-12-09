@@ -27,6 +27,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 syste
 main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
 h1 { font-size: 1.6rem; margin: 0 0 4px; }
 h2 { font-size: 1.2rem; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--boxline); }
+h3 { font-size: 1.05rem; margin: 24px 0 8px; }
 p.sub { color: var(--muted); margin: 0 0 24px; }
 code { font: 0.9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--card); padding: 1px 5px; border-radius: 4px; }
 .verdict { background: var(--newbg); border-left: 5px solid var(--new); padding: 14px 18px; border-radius: 6px; }
@@ -65,24 +66,24 @@ svg .badgen { fill: var(--new); font-weight: 700; font-size: 11px; letter-spacin
 <main>
 
 <h1>Fluxo cliente-primeiro</h1>
-<p class="sub">Relatório do Gate 2 · ramo <code>client-first-flow</code> · 2026-12-09 · commits <code>887ded2</code> e <code>69a3ce2</code></p>
+<p class="sub">Relatório do Gate 2 · ramo <code>client-first-flow</code> · 2026-12-09 · commits <code>887ded2</code>, <code>69a3ce2</code>, <code>01b82e9</code>, <code>a2e66a6</code> e <code>4d78154</code></p>
 
 <h2>Recomendação</h2>
 <div class="verdict">
 	<strong>Fazer merge.</strong>
-	O que decidiu a 2026-12-09 está cumprido: daqui em diante o agente decide os detalhes técnicos, reutiliza antes de construir, e só o interrompe para uma decisão difícil de desfazer e para aprovar este ficheiro no fim. Os testes passam (57 de 57) e a verificação do harness dá tudo ok.
-	Um ponto fica por provar: as regras novas ainda não correram numa sessão real com um modelo (ver «Não verificado»). A primeira funcionalidade feita com este fluxo é esse teste.
+	O que decidiu a 2026-12-09 está cumprido: o agente decide os detalhes técnicos, procura o que já existe antes de construir, e só o interrompe nos casos difíceis de desfazer e para aprovar este ficheiro no fim. Os testes passam (57 de 57) e a verificação do harness dá tudo ok.
+	Em sessões de teste com dois modelos (haiku e sonnet), as perguntas técnicas desapareceram, e as falhas da primeira ronda foram corrigidas e testadas de novo; uma ficou só meio corrigida no haiku (ver «Testes com modelos»). Fica por provar: as duas frases do último commit (<code>4d78154</code>) nunca correram num modelo, e as sessões foram poucas.
 </div>
 <div class="note">
 	<strong>Antes do merge.</strong> No seu checkout principal há uma edição por guardar em <code>tests/setup/setup.test.mjs</code> (por volta da linha 182). Este ramo muda a linha 162 do mesmo ficheiro. O Git deve recusar o merge para esse checkout enquanto essa edição não for guardada num commit ou posta de lado com stash (não foi experimentado). As outras edições por guardar no checkout principal estão em ficheiros que este ramo não toca. Depois do merge, a pasta de trabalho <code>/tmp/client-first-flow</code> pode ser apagada.
 </div>
 
 <h2>O que foi construído</h2>
-<p>Uma regra nova e curta, <code>client-first</code>, diz ao agente que você é o cliente: dá o pedido (ou, no máximo, um ticket do <code>wayfinder</code>) e o agente faz o resto — spec, tickets, construção e revisão — sem lhe fazer perguntas técnicas. Antes de escolher, procura o que já existe para reutilizar. Cada escolha fica registada numa linha <code>Decision:</code>, que aparece neste ficheiro. O processo só pára à sua espera em dois casos.</p>
+<p>Uma regra nova e curta, <code>client-first</code>, diz ao agente que você é o cliente: dá o pedido (ou, no máximo, um ticket do <code>wayfinder</code>) e o agente faz o resto — spec, tickets, construção e revisão — sem lhe fazer perguntas técnicas. Antes de escolher, procura o que já existe para reutilizar: no repo, nas skills instaladas e depois em produtos, serviços e bases prontas. Cada escolha fica registada numa linha <code>Decision:</code>, que aparece neste ficheiro. O processo só pára à sua espera nos casos a laranja do diagrama.</p>
 
 <figure>
 <p class="legend"><span style="background:var(--stopbg);border:2px solid var(--stop)"></span>o trabalho pára à sua espera <span style="background:var(--box);border:1px solid var(--boxline)"></span>o agente trabalha sozinho</p>
-<svg viewBox="0 0 810 710" role="img" aria-labelledby="fa-t">
+<svg viewBox="0 0 810 830" role="img" aria-labelledby="fa-t">
 	<title id="fa-t">O fluxo antes e depois da mudança</title>
 	<defs>
 		<marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -153,49 +154,60 @@ svg .badgen { fill: var(--new); font-weight: 700; font-size: 11px; letter-spacin
 	<text class="s" x="444" y="215">Gate 1 só pára se o caminho for difícil de</text>
 	<text class="s" x="444" y="232">desfazer; senão o agente escolhe e regista</text>
 
-	<rect class="b" x="430" y="260" width="350" height="82" rx="8"/>
-	<text class="t" x="444" y="280">Spec e Tickets com a regra client-first</text>
-	<text class="s" x="444" y="297">o agente decide e regista cada Decision</text>
-	<text class="s" x="444" y="314">reutiliza primeiro: repo, skills instaladas,</text>
-	<text class="s" x="444" y="331">produto, modelo ou base pronta; do zero no fim</text>
+	<rect class="stop" x="430" y="260" width="350" height="82" rx="8"/>
+	<text class="badge" x="444" y="279">NO MÁXIMO 1 VEZ, ANTES DA SPEC</text>
+	<text class="t" x="444" y="298">Adotar ou construir?</text>
+	<text class="s" x="444" y="315">adotar X / partir da base Y / do zero, com custos;</text>
+	<text class="s" x="444" y="332">o agente pesquisou e nomeia os produtos</text>
 
-	<rect class="b" x="430" y="360" width="350" height="46" rx="8"/>
-	<text class="t" x="444" y="380">O agente arranca a construção</text>
-	<text class="s" x="444" y="397">implement-spec ou poteto-mode</text>
+	<rect class="b" x="430" y="360" width="350" height="82" rx="8"/>
+	<text class="t" x="444" y="380">Spec e Tickets com a regra client-first</text>
+	<text class="s" x="444" y="397">o agente decide e regista cada Decision</text>
+	<text class="s" x="444" y="414">reutiliza primeiro: repo, skills instaladas,</text>
+	<text class="s" x="444" y="431">produto, serviço ou base pronta; do zero no fim</text>
 
-	<rect class="b" x="430" y="424" width="350" height="46" rx="8"/>
-	<text class="t" x="444" y="444">Revisão</text>
-	<text class="s" x="444" y="461">AUTO-FIX volta à equipa, sem o incomodar</text>
+	<rect class="b" x="430" y="460" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="480">O agente arranca a construção</text>
+	<text class="s" x="444" y="497">implement-spec ou poteto-mode</text>
 
-	<rect class="stop" x="430" y="488" width="350" height="46" rx="8"/>
-	<text class="t" x="444" y="508">Gate 2: este ficheiro HTML</text>
-	<text class="s" x="444" y="525">você lê, aprova e faz merge</text>
-	<text class="badge" x="770" y="506" text-anchor="end">PARAGEM 2</text>
+	<rect class="b" x="430" y="524" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="544">Revisão</text>
+	<text class="s" x="444" y="561">AUTO-FIX volta à equipa, sem o incomodar</text>
+
+	<rect class="stop" x="430" y="588" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="608">Gate 2: este ficheiro HTML</text>
+	<text class="s" x="444" y="625">você lê, aprova e faz merge</text>
+	<text class="badge" x="770" y="606" text-anchor="end">SEMPRE, NO FIM</text>
 
 	<g class="ln" marker-end="url(#arrA)">
 		<line x1="605" y1="96" x2="605" y2="112"/>
 		<line x1="605" y1="160" x2="605" y2="176"/>
 		<line x1="605" y1="242" x2="605" y2="258"/>
 		<line x1="605" y1="342" x2="605" y2="358"/>
-		<line x1="605" y1="406" x2="605" y2="422"/>
-		<line x1="605" y1="470" x2="605" y2="486"/>
+		<line x1="605" y1="442" x2="605" y2="458"/>
+		<line x1="605" y1="506" x2="605" y2="522"/>
+		<line x1="605" y1="570" x2="605" y2="586"/>
 	</g>
 
-	<!-- Paragem 1: em qualquer etapa -->
+	<!-- Paragens que só acontecem se o caso surgir, em qualquer etapa -->
 	<g class="ln dash">
 		<line x1="780" y1="210" x2="798" y2="210"/>
-		<line x1="780" y1="301" x2="798" y2="301"/>
-		<line x1="780" y1="383" x2="798" y2="383"/>
-		<line x1="798" y1="210" x2="798" y2="645"/>
+		<line x1="780" y1="401" x2="798" y2="401"/>
+		<line x1="780" y1="483" x2="798" y2="483"/>
+		<line x1="798" y1="210" x2="798" y2="740"/>
 	</g>
-	<line class="ln dash" x1="798" y1="645" x2="782" y2="645" marker-end="url(#arrA)"/>
-	<rect class="stop dash" x="430" y="600" width="350" height="90" rx="8"/>
-	<text class="badge" x="444" y="619">PARAGEM 1 — SÓ SE ACONTECER</text>
-	<text class="t" x="444" y="638">Decisão difícil de desfazer</text>
-	<text class="s" x="444" y="655">dinheiro, software externo novo, dados apagados,</text>
-	<text class="s" x="444" y="672">publicação, segurança ou permissões</text>
+	<line class="ln dash" x1="798" y1="740" x2="782" y2="740" marker-end="url(#arrA)"/>
+	<rect class="stop dash" x="430" y="660" width="350" height="158" rx="8"/>
+	<text class="badge" x="444" y="679">SÓ SE ACONTECER, EM QUALQUER ETAPA</text>
+	<text class="t" x="444" y="698">Decisões que ficam consigo</text>
+	<text class="s" x="444" y="716">• bibliotecas novas: uma só lista por etapa,</text>
+	<text class="s" x="456" y="732">com razão e licença ou custo de cada</text>
+	<text class="s" x="444" y="750">• fornecedor, serviço ou plano pago</text>
+	<text class="s" x="444" y="768">• segurança ou permissões; dados de pessoas</text>
+	<text class="s" x="456" y="784">visíveis sem login ou enviados para fora</text>
+	<text class="s" x="444" y="802">• o que não se desfaz: dados apagados, publicação</text>
 </svg>
-<figcaption>Antes, o trabalho parava sete vezes à sua espera. Depois, pára no máximo duas: uma decisão difícil de desfazer, se surgir em qualquer etapa, e este ficheiro no fim.</figcaption>
+<figcaption>Antes, o trabalho parava sete vezes à sua espera. Depois, pára sempre uma vez no fim, para este ficheiro; no máximo uma vez por funcionalidade, antes da spec, para escolher entre adotar e construir; e as paragens da caixa tracejada só quando o caso surge. Bibliotecas que já estão no repo ou no registo de aprovações não pedem paragem.</figcaption>
 </figure>
 
 <p>Os ficheiros mudados:</p>
@@ -279,10 +291,16 @@ svg .badgen { fill: var(--new); font-weight: 700; font-size: 11px; letter-spacin
 	<li><strong><code>client-first</code> é nomeada nas instruções dos trabalhadores depois do Gate 1.</strong> Razão: um trabalhador que carrega as skills Pocock diretamente nunca a leria.</li>
 	<li><strong>O resumo do Gate 1 guarda o seu parágrafo de aviso e vai para o ficheiro do Gate 2</strong> quando o agente escolhe o caminho; <code>fixed-texts.json</code> não muda. Razão: o aviso continua a chegar-lhe, só que no fim.</li>
 	<li><strong>O ficheiro do Gate 2 fica em <code>docs/reports/&lt;data&gt;-&lt;ramo&gt;.html</code>, com commit no próprio ramo.</strong> Razão: viaja com a mudança e fica no histórico.</li>
-	<li><strong>Uma escolha que muda o que você paga é uma paragem</strong> (regra 2 da <code>client-first</code>). Razão: dinheiro é difícil de desfazer.</li>
+	<li><strong>Escolher um fornecedor, serviço ou plano pago é uma paragem</strong>, mesmo que já tenha aceitado pagar por esse tipo de serviço: o agente mostra as opções com o custo e você escolhe (regra 2). Razão: na primeira ronda de testes, o sonnet escolheu sozinho o fornecedor de SMS.</li>
 	<li><strong>O Council lista os caminhos por ordem de reutilização</strong>: adotar o que existe, estender o que existe, partir de uma base provada, e só depois do zero; o Gate 1 usa essas palavras. Razão: a sua preferência por não reinventar a roda.</li>
 	<li><strong>Depois dos tickets, o agente arranca a construção</strong> (<code>implement-spec</code>, ou <code>poteto-mode</code> para um só ticket). Razão: antes só você a podia arrancar.</li>
 	<li><strong>Um problema grave da revisão</strong> (<code>BLOCK &amp; ESCALATE</code>) chega-lhe logo se a correção pedir uma decisão difícil de desfazer; senão aparece neste ficheiro com a recomendação de não fazer merge. Razão: nunca é corrigido em silêncio.</li>
+	<li><strong>O agente pesquisa antes de escolher</strong>: primeiro o repo e as skills instaladas, depois produtos, serviços, modelos e bases prontas, com pesquisa na web quando a tem. Sem pesquisa na web, diz que não pôde procurar fora do repo, e nunca afirma que nada existe sem ter procurado (regra 3). Razão: na primeira ronda, nenhuma sessão sugeriu um produto para reutilizar.</li>
+	<li><strong>Antes de propor «adotar», o agente procura produtos inteiros que já fazem a funcionalidade</strong>, não só bibliotecas e preços, e diz os nomes dos que procurou (regra 3). Razão: «adotar» só faz sentido se as alternativas reais foram vistas.</li>
+	<li><strong>No máximo uma paragem «adotar ou construir» por funcionalidade, antes da spec, mais uma só lista de bibliotecas novas por etapa</strong>, com razão e licença ou custo de cada; nunca uma paragem por biblioteca. Quando nada serve, o agente segue do zero sozinho e diz o que procurou (regra 3). Razão: sem isto, cada biblioteca seria uma pergunta e voltaria o buraco das perguntas.</li>
+	<li><strong>Uma dependência que já está no repo ou no registo de aprovações não pede paragem</strong> (regra 3). Razão: já foi aprovada.</li>
+	<li><strong>Dados de pessoas (clientes, emails, telefones) visíveis sem login, ou enviados para alguém de fora, são uma paragem de segurança</strong> (regra 1). Razão: uma fuga de dados não se desfaz.</li>
+	<li><strong>Um ponto técnico do <code>wayfinder</code> vira uma linha <code>Decision:</code>, ou, se depender de um facto, um ticket de pesquisa que o agente faz sozinho (<code>wayfinder:research</code>), nunca um ticket de perguntas para si (<code>wayfinder:grilling</code>)</strong> (regra 4). Razão: na primeira ronda, o sonnet ainda marcava tickets técnicos como perguntas para si.</li>
 </ul>
 
 <h2>Gate 1</h2>
@@ -308,24 +326,46 @@ svg .badgen { fill: var(--new); font-weight: 700; font-size: 11px; letter-spacin
 
 <h2>Verificado</h2>
 <ul>
-	<li><span class="ok">Passou:</span> <code>node --test tests/</code> no commit <code>69a3ce2</code>: 57 testes, 57 passam, 0 falham.</li>
-	<li><span class="ok">Passou:</span> a verificação do harness (<code>check.mjs</code>): todas as 10 verificações ok.</li>
+	<li><span class="ok">Passou:</span> <code>node --test tests/</code> depois do commit <code>4d78154</code>: 57 testes, 57 passam, 0 falham (números dados pelo agente que construiu).</li>
+	<li><span class="ok">Passou:</span> a verificação do harness (<code>check.mjs</code>) depois do <code>4d78154</code>: todas as 10 verificações ok (mesma fonte).</li>
 	<li><span class="ok">Corrigido:</span> a revisão encontrou 3 problemas (<code>AUTO-FIX</code>), todos corrigidos em <code>69a3ce2</code>: a regra ainda deixava o <code>grilling</code> entrevistá-lo e esperar; as instruções dos trabalhadores não nomeavam <code>client-first</code>; o alcance do parágrafo de aviso não batia certo com <code>fixed-texts.json</code>.</li>
 	<li><span class="ok">Confirmado:</span> os commits só têm ficheiros desta tarefa (<code>git show --stat</code>). <code>fixed-texts.json</code>, o registo de aprovações, o ficheiro de versões fixadas (lock) e as skills fixadas em <code>.agents/skills</code> não foram tocados.</li>
 </ul>
+<h3>Testes com modelos</h3>
+<p>Como: cada sessão correu sozinha (<code>omp -p</code>, uma só instrução, sem conversa), com as skills Pocock fixadas na versão <code>fe3b143</code>, em repositórios de usar e deitar fora, com o conselheiro (advisor) e o juiz das regras desligados, nos modelos haiku (pequeno) e sonnet (médio).</p>
+<table>
+	<thead><tr><th>O que se testou</th><th>Resultado</th></tr></thead>
+	<tbody>
+		<tr><td colspan="2"><strong>Ronda 1</strong> — regra do commit <code>69a3ce2</code>, 20 sessões, com e sem a regra</td></tr>
+		<tr><td>Perguntas técnicas numa ronda posterior do <code>grilling</code></td><td><span class="ok">de 2 para 0</span></td></tr>
+		<tr><td><code>to-spec</code>: onde e como testar, decidido sem lhe perguntar</td><td><span class="ok">3 de 3</span> com a regra; sem a regra, as 3 perguntaram</td></tr>
+		<tr><td>Falhas encontradas (corrigidas a seguir)</td><td><span class="no">nenhum produto sugerido para reutilizar; o sonnet escolheu sozinho o fornecedor de SMS; o sonnet ainda marcava tickets técnicos como perguntas para si</span></td></tr>
+		<tr><td colspan="2"><strong>Ronda 2</strong> — regra do commit <code>a2e66a6</code>, 8 sessões, mais as variantes b e c no <code>01b82e9</code></td></tr>
+		<tr><td>Reutilizar, com pesquisa na web: nomeou produtos reais (Setmore, Fresha, Booksy, Cal.com…) e pôs-lhe uma só vez a escolha adotar ou construir</td><td><span class="ok">4 de 4</span></td></tr>
+		<tr><td>Sem pesquisa na web: disse que não pôde procurar fora do repo</td><td><span class="ok">2 de 2</span></td></tr>
+		<tr><td>Fornecedor pago: parou para você escolher</td><td><span class="ok">2 de 2</span></td></tr>
+		<tr><td>Tickets técnicos já não marcados como perguntas para si</td><td><span class="ok">sonnet 2 de 2</span>; <span class="no">haiku 1 de 2</span></td></tr>
+		<tr><td>Funcionalidade com várias bibliotecas: as 4 numa só aprovação</td><td><span class="ok">2 de 2</span></td></tr>
+		<tr><td>Perguntas técnicas</td><td><span class="ok">0, nas 8 sessões</span></td></tr>
+	</tbody>
+</table>
 <h2>Não verificado</h2>
 <ul>
-	<li>As regras novas nunca correram num modelo. O teste do Council foi com um modelo pequeno (haiku), só na primeira ronda do <code>grilling</code>, e antes das extensões.</li>
-	<li><code>to-spec</code>, <code>wayfinder</code>, <code>to-tickets</code> e <code>domain-modeling</code> com a regra nova: nenhuma sessão as correu.</li>
-	<li>Nunca correu uma procura real de um produto ou base pronta para reutilizar.</li>
+	<li>As duas frases do commit <code>4d78154</code> (procurar produtos inteiros antes de propor «adotar»; paragem para dados de pessoas) nunca correram num modelo.</li>
+	<li>Poucas sessões: 1 a 2 por caso, e num só domínio.</li>
+	<li>O haiku ainda marcou como pergunta para si um ticket técnico, em 1 de 2 sessões.</li>
+	<li>Nenhuma sessão usou o registo de aprovações real.</li>
+	<li>Nenhuma sessão testou uma etapa posterior que reaproveita a lista de bibliotecas já aprovada.</li>
+	<li>Não se sabe porque é que uma sessão do sonnet respondeu em português.</li>
+	<li>Nenhuma sessão usou um modelo maior (opus).</li>
 	<li>A vigilância da linha do <code>to-spec</code> não lê uma cópia na sua pasta pessoal.</li>
-	<li>Se um modelo maior obedece ao texto Pocock que lê depois da regra, em vez da regra.</li>
 </ul>
 
 <h2>Riscos</h2>
 <ul>
-	<li><strong>O modelo segue o texto Pocock e volta a perguntar.</strong> Pode estragar: você volta ao buraco das perguntas técnicas, e isso só se vê no Gate 2.</li>
-	<li><strong>O agente escolhe sozinho as funcionalidades que o ticket deixa em aberto.</strong> Pode estragar: um palpite errado só se vê no fim. Atenuação: cada escolha está numa linha <code>Decision:</code> neste ficheiro, e pode anular qualquer uma dizendo qual.</li>
+	<li><strong>O agente escolhe sozinho os pormenores da funcionalidade que deixou em aberto.</strong> Este é o risco principal que fica. Pode estragar: um palpite errado só o vê neste ficheiro, depois de construído. Atenuação: cada escolha está numa linha <code>Decision:</code> aqui, e pode anular qualquer uma dizendo qual.</li>
+	<li><strong>O modelo segue o texto Pocock e volta a perguntar.</strong> Nos testes não aconteceu (0 perguntas técnicas), mas as sessões foram poucas e o haiku falhou 1 de 2 nas marcas dos tickets. Pode estragar: você volta ao buraco das perguntas técnicas.</li>
+	<li><strong>Sem pesquisa na web, o agente só procura no repo.</strong> Pode estragar: constrói o que podia adotar. Atenuação: nesse caso diz que não pôde procurar fora, e nos testes disse-o 2 de 2 vezes.</li>
 	<li><strong>O Gate 1 já não pára para caminhos que se podem desfazer.</strong> Pode estragar: só vê o caminho escolhido no fim, depois de construído.</li>
 	<li><strong>Os trechos do <code>grilling</code> e do <code>wayfinder</code> são citados pela ideia, sem âncora; só o <code>to-spec</code> tem uma.</strong> Pode estragar: uma atualização Pocock que mude esses trechos passa sem aviso, e a regra pode deixar de bater certo.</li>
 </ul>
