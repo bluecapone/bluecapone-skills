@@ -16,9 +16,9 @@ const omp = (...args) =>
 	spawnSync("omp", args, { cwd: repo, encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } });
 const hasOmp = omp("--version").status === 0;
 
-test("omp loads omp-adapter and implement-spec hidden, with no warning", { skip: !hasOmp && "omp is not on PATH" }, () => {
+test("omp loads omp-adapter, implement-spec and client-first hidden, with no warning", { skip: !hasOmp && "omp is not on PATH" }, () => {
 	const { skills, warnings } = JSON.parse(omp("skill", "list", "--json").stdout);
-	for (const name of ["omp-adapter", "implement-spec"]) {
+	for (const name of ["omp-adapter", "implement-spec", "client-first"]) {
 		const skill = skills.find((entry) => entry.name === name);
 		assert.ok(skill, `omp does not list ${name}`);
 		assert.equal(skill.filePath, join(repo, ".omp/skills", name, "SKILL.md"));

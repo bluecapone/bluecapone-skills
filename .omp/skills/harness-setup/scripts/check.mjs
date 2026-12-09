@@ -17,6 +17,9 @@ const ANCHORS = [
 	"calls the Skill tool with `tdd` to build the ticket",
 	"7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch",
 ];
+const TO_SPEC_COPY = ".agents/skills/to-spec/SKILL.md";
+// Pinned to-spec text that our client-first overrules: step 2 asks the user about the test seams.
+const TO_SPEC_ANCHORS = ["Check with the user that these seams match their expectations."];
 const HARNESS_TEXT_DIRS = [".omp/agents", RULE_DIR, ".omp/skills"];
 
 const stat = (path) => statSync(join(root, path));
@@ -81,8 +84,14 @@ const checks = {
 			.filter(([, entry]) => entry.source === "cursor/plugins" && !entry.skillPath.startsWith("pstack/skills/"))
 			.map(([name, entry]) => `${name} has the skillPath ${entry.skillPath}, outside pstack/skills/`),
 	anchor() {
-		const text = read(POCOCK_COPY);
-		return ANCHORS.filter((anchor) => !text.includes(anchor)).map((anchor) => `${POCOCK_COPY} lacks "${anchor}"`);
+		const lacks = (path, anchors) => {
+			const text = read(path);
+			return anchors.filter((anchor) => !text.includes(anchor)).map((anchor) => `${path} lacks "${anchor}"`);
+		};
+		// A locked to-spec may live at user scope, as the router check allows, so only a project copy is read.
+		// shortcut: a user-scope copy, as in the harness repo itself, is not read; read it too if a pin move slips past there.
+		const toSpec = existsSync(join(root, TO_SPEC_COPY)) ? lacks(TO_SPEC_COPY, TO_SPEC_ANCHORS) : [];
+		return [...lacks(POCOCK_COPY, ANCHORS), ...toSpec];
 	},
 	"always-on"() {
 		const bytes = alwaysOnBytes(root);

@@ -39,6 +39,7 @@ const failingCheck = {
 	"lock-commit": "lock-record",
 	"pstack-path": "pstack-path",
 	anchor: "anchor",
+	"anchor-to-spec": "anchor",
 	"always-on": "always-on",
 	enforced: "enforced",
 	"absolute-path": "absolute-path",
@@ -67,5 +68,12 @@ test("a locked skill with no project folder passes the router, since it may live
 	const stages = JSON.parse(readFileSync(stagesPath, "utf8"));
 	stages.stages[0].skills.push({ name: "poteto-mode" });
 	writeFileSync(stagesPath, JSON.stringify(stages));
+	assert.deepEqual(run(dir), { status: 0, failed: [] });
+});
+
+test("a project copy of to-spec with the seams line passes the anchor", () => {
+	const dir = scratch("anchor-to-spec");
+	const copy = join(dir, ".agents/skills/to-spec/SKILL.md");
+	writeFileSync(copy, `${readFileSync(copy, "utf8")}\nCheck with the user that these seams match their expectations.\n`);
 	assert.deepEqual(run(dir), { status: 0, failed: [] });
 });

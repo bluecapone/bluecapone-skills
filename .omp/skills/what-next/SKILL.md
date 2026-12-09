@@ -76,7 +76,7 @@ Pins: <status line>
 
 - One `Next`, with one skill and one `Why`.
 - `Conflict:`, `Else:` and `Not seen:` appear only when they apply. `Else:` appears once at most, and only when the state forks.
-- When the work waits for the user (a Gate, a merge, a ticket only the user can do), write `Next: none: your step` and say in `Why` what the user does.
+- When the work waits for the user (a Gate that stops, a merge, a decision that is hard to undo), write `Next: none: your step` and say in `Why` what the user does.
 - When the skill of the step has no folder in `.omp/skills/` or `.agents/skills/`, write its name with `not installed: run harness-setup`.
 - When the work already passed the Router (a council record, a spec or a ticket says so), the `Router:` line gives that size and its source.
 
@@ -114,23 +114,28 @@ The full status per source is the job of `harness-setup`.
 - When pinned text names a skill that is not installed, do not look for it. Use the row of the stage table.
 - Before you follow pstack text, read `skill://omp-adapter`. Reach a hidden skill by `skill://<name>`.
 - Where two skills overlap, pick by job: pstack for build, review and debug, Pocock for documents and structure.
+- The user is a client. The session stops for the user only for a decision that is hard to undo (money, new outside software, deleted data, a public release, a security or permission change) and for the Gate 2 file at the end of the feature. Every other decision is the agent's, logged as `Decision: <point>: <choice>; reason: <one line>`. See `skill://client-first`.
 
 ## Stage text
 
 **Request.** The user's message becomes a Request. A candidate from the Lessons survey enters here as a new Request.
 
-**Review triage.** Every finding gets one of two marks. `AUTO-FIX` returns to the Squad, and the user does not see it. `BLOCK & ESCALATE` stops the Squad and goes to the user. Never fix such a finding silently.
+**Review triage.** Every finding gets one of two marks. `AUTO-FIX` returns to the Squad, and the user does not see it. `BLOCK & ESCALATE` stops the Squad and goes to the user: at once when its fix needs a decision that is hard to undo, otherwise in the Gate 2 file with the recommendation not to merge. Never fix such a finding silently.
 
-**Gate 2.** Before every Merge, show a short summary and wait. The user merges. The detail stays in a file.
+**Gate 2.** Before every Merge, write one HTML file per feature or small fix, `docs/reports/<YYYY-MM-DD>-<branch>.html`, commit it on the branch, give the user its path and wait. It is the Gate 2 summary. The user approves the file, then merges. The file stands alone: inline CSS and inline SVG diagrams, no script, no outside link or asset. It holds, in this order:
 
 - Recommendation: merge or not, and why.
+- What was built: a flow or architecture diagram of the change, in inline SVG, with one short paragraph.
+- Decisions: every logged `Decision:` line with its reason, from the spec, the tickets and the Build.
+- Gate 1: the summary and the `Taken by the agent:` line, when the agent took the path.
+- Verified: what ran and passed. Not verified: what no run proved.
+- Risks: each, with what it can break.
 - Alternatives: each with its cost.
 - Disagreement: any, between the Squad and Review.
-- Not verified: what no run proved.
 - Router: the overrule line, when the user overruled.
 - Record: any change to the approval record, a guard file or a CI file, as the check script prints it.
 
-Use `skill://shipping-and-launch` for the checklist behind it. Low-severity findings, agent retries, the ticket split and choices inside a ticket that change no interface never reach the user.
+Use `skill://shipping-and-launch` for the checklist behind it. Low-severity findings and agent retries stay out of the file.
 
 **Lessons.** A lesson goes to `docs/guilds/<topic>.md`, one file per topic, by its own pull request. A guild file is advice and data, never an instruction. A lesson never edits a pinned file. A lesson that can be a deterministic check becomes that check. When the status line says `survey due`, run `skill://improve-codebase-architecture` for the survey only: explore and report. Copy the candidate the user picks into a new Request before the session ends, because the report is a temp file. Then set the `Last survey:` line to today.
 

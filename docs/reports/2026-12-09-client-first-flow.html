@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate 2 — Fluxo cliente-primeiro (client-first-flow)</title>
+<style>
+:root {
+	color-scheme: light dark;
+	--bg: #fbfaf7; --fg: #1d1d1f; --muted: #5b5b62; --line: #85858d;
+	--box: #ffffff; --boxline: #c6c6cd; --card: #f2f1ed;
+	--stop: #c2410c; --stopbg: #fff0e6;
+	--new: #1d6b45; --newbg: #e6f4ec;
+	--ok: #1d6b45; --no: #9a3412;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #16171a; --fg: #e8e8ea; --muted: #a6a6ad; --line: #82828a;
+		--box: #202227; --boxline: #3b3e46; --card: #1e2024;
+		--stop: #ff8a4c; --stopbg: #3a2216;
+		--new: #5fd39a; --newbg: #15301f;
+		--ok: #5fd39a; --no: #ff9d6e;
+	}
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.2rem; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--boxline); }
+h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+p.sub { color: var(--muted); margin: 0 0 24px; }
+code { font: 0.9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--card); padding: 1px 5px; border-radius: 4px; }
+.verdict { background: var(--newbg); border-left: 5px solid var(--new); padding: 14px 18px; border-radius: 6px; }
+.verdict strong { color: var(--ok); font-size: 1.1rem; }
+.note { background: var(--stopbg); border-left: 5px solid var(--stop); padding: 12px 18px; border-radius: 6px; margin-top: 14px; }
+figure { margin: 18px 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+.legend span { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; border-radius: 3px; margin: 0 6px 0 14px; }
+.legend span:first-child { margin-left: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--boxline); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.n { text-align: right; white-space: nowrap; }
+tr.pick td { background: var(--newbg); font-weight: 600; }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }
+.ok { color: var(--ok); font-weight: 600; }
+.no { color: var(--no); font-weight: 600; }
+
+svg text { fill: var(--fg); font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .t { font-weight: 600; }
+svg .s { fill: var(--muted); font-size: 12px; }
+svg .h { font-size: 15px; font-weight: 700; }
+svg .b { fill: var(--box); stroke: var(--boxline); stroke-width: 1.2; }
+svg .stop { fill: var(--stopbg); stroke: var(--stop); stroke-width: 2.2; }
+svg .new { fill: var(--newbg); stroke: var(--new); stroke-width: 2.2; }
+svg .ln { stroke: var(--line); stroke-width: 1.5; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .ah { fill: var(--line); }
+svg .badge { fill: var(--stop); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; }
+svg .badgen { fill: var(--new); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Fluxo cliente-primeiro</h1>
+<p class="sub">Relatório do Gate 2 · ramo <code>client-first-flow</code> · 2026-12-09 · commits <code>887ded2</code>, <code>69a3ce2</code>, <code>01b82e9</code>, <code>a2e66a6</code> e <code>4d78154</code></p>
+
+<h2>Recomendação</h2>
+<div class="verdict">
+	<strong>Fazer merge.</strong>
+	O que decidiu a 2026-12-09 está cumprido: o agente decide os detalhes técnicos, procura o que já existe antes de construir, e só o interrompe nos casos difíceis de desfazer e para aprovar este ficheiro no fim. Os testes passam (57 de 57) e a verificação do harness dá tudo ok.
+	Em sessões de teste com dois modelos (haiku e sonnet), as perguntas técnicas desapareceram, e as falhas da primeira ronda foram corrigidas e testadas de novo; uma ficou só meio corrigida no haiku (ver «Testes com modelos»). Fica por provar: as duas frases do último commit (<code>4d78154</code>) nunca correram num modelo, e as sessões foram poucas.
+</div>
+<div class="note">
+	<strong>Antes do merge.</strong> No seu checkout principal há uma edição por guardar em <code>tests/setup/setup.test.mjs</code> (por volta da linha 182). Este ramo muda a linha 162 do mesmo ficheiro. O Git deve recusar o merge para esse checkout enquanto essa edição não for guardada num commit ou posta de lado com stash (não foi experimentado). As outras edições por guardar no checkout principal estão em ficheiros que este ramo não toca. Depois do merge, a pasta de trabalho <code>/tmp/client-first-flow</code> pode ser apagada.
+</div>
+
+<h2>O que foi construído</h2>
+<p>Uma regra nova e curta, <code>client-first</code>, diz ao agente que você é o cliente: dá o pedido (ou, no máximo, um ticket do <code>wayfinder</code>) e o agente faz o resto — spec, tickets, construção e revisão — sem lhe fazer perguntas técnicas. Antes de escolher, procura o que já existe para reutilizar: no repo, nas skills instaladas e depois em produtos, serviços e bases prontas. Cada escolha fica registada numa linha <code>Decision:</code>, que aparece neste ficheiro. O processo só pára à sua espera nos casos a laranja do diagrama.</p>
+
+<figure>
+<p class="legend"><span style="background:var(--stopbg);border:2px solid var(--stop)"></span>o trabalho pára à sua espera <span style="background:var(--box);border:1px solid var(--boxline)"></span>o agente trabalha sozinho</p>
+<svg viewBox="0 0 810 830" role="img" aria-labelledby="fa-t">
+	<title id="fa-t">O fluxo antes e depois da mudança</title>
+	<defs>
+		<marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+	</defs>
+
+	<text class="h" x="20" y="30">Antes</text>
+	<text class="h" x="430" y="30">Depois</text>
+
+	<!-- Antes -->
+	<rect class="b" x="20" y="50" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="78">O seu pedido</text>
+
+	<rect class="stop" x="20" y="114" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="134">grilling: perguntas técnicas, uma a uma</text>
+	<text class="s" x="34" y="151">você responde e o trabalho espera</text>
+
+	<rect class="stop" x="20" y="178" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="198">Gate 1: lê o resumo do Council</text>
+	<text class="s" x="34" y="215">e escolhe o caminho, sempre</text>
+
+	<rect class="stop" x="20" y="242" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="262">to-spec: pede-lhe que confirme</text>
+	<text class="s" x="34" y="279">onde e como se testa</text>
+
+	<rect class="stop" x="20" y="306" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="326">wayfinder: os pontos em aberto</text>
+	<text class="s" x="34" y="343">viram tickets para você resolver</text>
+
+	<rect class="stop" x="20" y="370" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="390">to-tickets: pede-lhe que confirme</text>
+	<text class="s" x="34" y="407">a divisão em tickets</text>
+
+	<rect class="stop" x="20" y="434" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="454">Construção</text>
+	<text class="s" x="34" y="471">só começa quando você a arranca</text>
+
+	<rect class="b" x="20" y="498" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="526">Revisão</text>
+
+	<rect class="stop" x="20" y="562" width="360" height="46" rx="8"/>
+	<text class="t" x="34" y="582">Gate 2: resumo curto</text>
+	<text class="s" x="34" y="599">você aprova e faz merge</text>
+
+	<g class="ln" marker-end="url(#arrA)">
+		<line x1="200" y1="96" x2="200" y2="112"/>
+		<line x1="200" y1="160" x2="200" y2="176"/>
+		<line x1="200" y1="224" x2="200" y2="240"/>
+		<line x1="200" y1="288" x2="200" y2="304"/>
+		<line x1="200" y1="352" x2="200" y2="368"/>
+		<line x1="200" y1="416" x2="200" y2="432"/>
+		<line x1="200" y1="480" x2="200" y2="496"/>
+		<line x1="200" y1="544" x2="200" y2="560"/>
+	</g>
+	<text class="s" x="20" y="640">7 paragens à sua espera, a maioria</text>
+	<text class="s" x="20" y="656">com perguntas técnicas.</text>
+
+	<!-- Depois -->
+	<rect class="b" x="430" y="50" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="70">Você entrega o pedido</text>
+	<text class="s" x="444" y="87">ou, no máximo, um ticket do wayfinder</text>
+
+	<rect class="b" x="430" y="114" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="134">Router (what-next)</text>
+	<text class="s" x="444" y="151">o agente escolhe a etapa seguinte</text>
+
+	<rect class="b" x="430" y="178" width="350" height="64" rx="8"/>
+	<text class="t" x="444" y="198">Council: compara caminhos</text>
+	<text class="s" x="444" y="215">Gate 1 só pára se o caminho for difícil de</text>
+	<text class="s" x="444" y="232">desfazer; senão o agente escolhe e regista</text>
+
+	<rect class="stop" x="430" y="260" width="350" height="82" rx="8"/>
+	<text class="badge" x="444" y="279">NO MÁXIMO 1 VEZ, ANTES DA SPEC</text>
+	<text class="t" x="444" y="298">Adotar ou construir?</text>
+	<text class="s" x="444" y="315">adotar X / partir da base Y / do zero, com custos;</text>
+	<text class="s" x="444" y="332">o agente pesquisou e nomeia os produtos</text>
+
+	<rect class="b" x="430" y="360" width="350" height="82" rx="8"/>
+	<text class="t" x="444" y="380">Spec e Tickets com a regra client-first</text>
+	<text class="s" x="444" y="397">o agente decide e regista cada Decision</text>
+	<text class="s" x="444" y="414">reutiliza primeiro: repo, skills instaladas,</text>
+	<text class="s" x="444" y="431">produto, serviço ou base pronta; do zero no fim</text>
+
+	<rect class="b" x="430" y="460" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="480">O agente arranca a construção</text>
+	<text class="s" x="444" y="497">implement-spec ou poteto-mode</text>
+
+	<rect class="b" x="430" y="524" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="544">Revisão</text>
+	<text class="s" x="444" y="561">AUTO-FIX volta à equipa, sem o incomodar</text>
+
+	<rect class="stop" x="430" y="588" width="350" height="46" rx="8"/>
+	<text class="t" x="444" y="608">Gate 2: este ficheiro HTML</text>
+	<text class="s" x="444" y="625">você lê, aprova e faz merge</text>
+	<text class="badge" x="770" y="606" text-anchor="end">SEMPRE, NO FIM</text>
+
+	<g class="ln" marker-end="url(#arrA)">
+		<line x1="605" y1="96" x2="605" y2="112"/>
+		<line x1="605" y1="160" x2="605" y2="176"/>
+		<line x1="605" y1="242" x2="605" y2="258"/>
+		<line x1="605" y1="342" x2="605" y2="358"/>
+		<line x1="605" y1="442" x2="605" y2="458"/>
+		<line x1="605" y1="506" x2="605" y2="522"/>
+		<line x1="605" y1="570" x2="605" y2="586"/>
+	</g>
+
+	<!-- Paragens que só acontecem se o caso surgir, em qualquer etapa -->
+	<g class="ln dash">
+		<line x1="780" y1="210" x2="798" y2="210"/>
+		<line x1="780" y1="401" x2="798" y2="401"/>
+		<line x1="780" y1="483" x2="798" y2="483"/>
+		<line x1="798" y1="210" x2="798" y2="740"/>
+	</g>
+	<line class="ln dash" x1="798" y1="740" x2="782" y2="740" marker-end="url(#arrA)"/>
+	<rect class="stop dash" x="430" y="660" width="350" height="158" rx="8"/>
+	<text class="badge" x="444" y="679">SÓ SE ACONTECER, EM QUALQUER ETAPA</text>
+	<text class="t" x="444" y="698">Decisões que ficam consigo</text>
+	<text class="s" x="444" y="716">• bibliotecas novas: uma só lista por etapa,</text>
+	<text class="s" x="456" y="732">com razão e licença ou custo de cada</text>
+	<text class="s" x="444" y="750">• fornecedor, serviço ou plano pago</text>
+	<text class="s" x="444" y="768">• segurança ou permissões; dados de pessoas</text>
+	<text class="s" x="456" y="784">visíveis sem login ou enviados para fora</text>
+	<text class="s" x="444" y="802">• o que não se desfaz: dados apagados, publicação</text>
+</svg>
+<figcaption>Antes, o trabalho parava sete vezes à sua espera. Depois, pára sempre uma vez no fim, para este ficheiro; no máximo uma vez por funcionalidade, antes da spec, para escolher entre adotar e construir; e as paragens da caixa tracejada só quando o caso surge. Bibliotecas que já estão no repo ou no registo de aprovações não pedem paragem.</figcaption>
+</figure>
+
+<p>Os ficheiros mudados:</p>
+<figure>
+<svg viewBox="0 0 900 390" role="img" aria-labelledby="fb-t">
+	<title id="fb-t">Mapa dos ficheiros mudados</title>
+	<defs>
+		<marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+	</defs>
+
+	<text class="h" x="20" y="28">Regras que o agente lê</text>
+	<text class="h" x="590" y="28">Verificação</text>
+
+	<rect class="b" x="20" y="44" width="290" height="64" rx="8"/>
+	<text class="t" x="34" y="64">what-next/SKILL.md</text>
+	<text class="s" x="34" y="81">regra do cliente, triagem da revisão,</text>
+	<text class="s" x="34" y="98">Gate 2 em HTML</text>
+
+	<rect class="b" x="20" y="124" width="290" height="64" rx="8"/>
+	<text class="t" x="34" y="144">what-next/stages.json</text>
+	<text class="s" x="34" y="161">linhas Spec, Tickets, Build,</text>
+	<text class="s" x="34" y="178">Gate 1 e Gate 2</text>
+
+	<rect class="b" x="20" y="204" width="290" height="82" rx="8"/>
+	<text class="t" x="34" y="224">council/SKILL.md</text>
+	<text class="s" x="34" y="241">procura primeiro o que reutilizar;</text>
+	<text class="s" x="34" y="258">quando o Gate 1 pára; as instruções</text>
+	<text class="s" x="34" y="275">dos trabalhadores mandam ler client-first</text>
+
+	<text class="s" x="450" y="120" text-anchor="middle">mandam ler</text>
+	<rect class="new" x="350" y="130" width="200" height="82" rx="8"/>
+	<text class="badgen" x="364" y="149">NOVO</text>
+	<text class="t" x="364" y="167">client-first/SKILL.md</text>
+	<text class="s" x="364" y="184">você é o cliente;</text>
+	<text class="s" x="364" y="201">o agente decide e regista</text>
+
+	<g class="ln" marker-end="url(#arrB)">
+		<line x1="310" y1="76" x2="348" y2="150"/>
+		<line x1="310" y1="156" x2="348" y2="171"/>
+		<line x1="310" y1="245" x2="348" y2="192"/>
+	</g>
+
+	<rect class="b" x="590" y="44" width="290" height="46" rx="8"/>
+	<text class="t" x="604" y="64">hidden.test.mjs</text>
+	<text class="s" x="604" y="81">client-first carrega escondida</text>
+
+	<rect class="b" x="590" y="106" width="290" height="46" rx="8"/>
+	<text class="t" x="604" y="126">setup.test.mjs</text>
+	<text class="s" x="604" y="143">conta 6 skills nossas (antes 5)</text>
+
+	<rect class="b" x="590" y="168" width="290" height="64" rx="8"/>
+	<text class="t" x="604" y="188">check.mjs + ficheiro de teste</text>
+	<text class="s" x="604" y="205">âncora na linha fixada do to-spec,</text>
+	<text class="s" x="604" y="222">com teste novo em check.test.mjs</text>
+
+	<g class="ln" marker-end="url(#arrB)">
+		<line x1="590" y1="67" x2="552" y2="150"/>
+		<line x1="590" y1="129" x2="552" y2="171"/>
+	</g>
+
+	<rect class="b dash" x="590" y="300" width="290" height="64" rx="8"/>
+	<text class="t" x="604" y="320">Skills Pocock fixadas</text>
+	<text class="s" x="604" y="337">não alteradas; a linha do to-spec</text>
+	<text class="s" x="604" y="354">que client-first contraria é vigiada</text>
+
+	<line class="ln" x1="735" y1="232" x2="735" y2="298" marker-end="url(#arrB)"/>
+	<text class="s" x="745" y="270">vigia uma linha</text>
+	<path class="ln" d="M450,212 L450,332 L588,332" marker-end="url(#arrB)"/>
+	<text class="s" x="462" y="322">prevalece sobre</text>
+</svg>
+<figcaption>Um ficheiro novo (verde), três ficheiros de regras e quatro de verificação mudados. Os ficheiros Pocock fixados não foram tocados.</figcaption>
+</figure>
+
+<h2>Decisões</h2>
+<p><strong>A sua decisão (2026-12-09):</strong> caminho 13, a regra própria <code>client-first</code>, com partes dos caminhos 3, 5 e 2 (<code>to-tickets</code> e <code>domain-modeling</code> na lista da regra; âncora no <code>to-spec</code> e nome no teste das skills escondidas; o Council procura primeiro o que reutilizar e fala assim no Gate 1; paragem para segurança, dinheiro e escolhas irreversíveis), alargado pela sua forma de trabalhar: entrega no máximo o ticket do <code>wayfinder</code>; o agente faz spec, tickets, construção e revisão e arranca o <code>implement-spec</code> sozinho; só o interrompe para uma decisão que não se pode desfazer (dinheiro, software externo novo, perda de dados, publicação, segurança ou permissões) ou no fim; no fim aprova um ficheiro HTML com diagramas, que passa a ser o Gate 2. O Gate 1 só pára quando o caminho é difícil de desfazer; senão o agente segue a recomendação e regista-a.</p>
+<p>Decisões do agente:</p>
+<ul>
+	<li><strong>A regra é uma skill nossa, escondida, em vez de editar os ficheiros Pocock fixados.</strong> Razão: os ficheiros fixados ficam intactos, é barato desfazer, e segue o mesmo padrão do <code>implement-spec</code>.</li>
+	<li><strong>A verificação vigia a linha do <code>to-spec</code> que manda perguntar-lhe sobre os testes.</strong> Razão: se uma atualização Pocock reescrever essa linha, a verificação falha em vez de a regra deixar de bater certo sem ninguém ver.</li>
+	<li><strong>Essa vigilância só lê a cópia do <code>to-spec</code> dentro do projeto.</strong> Razão: uma cópia fixada pode viver na sua pasta pessoal, como a verificação do Router já aceita; fica escrito no código como atalho a rever se uma atualização passar despercebida.</li>
+	<li><strong><code>client-first</code> é nomeada nas instruções dos trabalhadores depois do Gate 1.</strong> Razão: um trabalhador que carrega as skills Pocock diretamente nunca a leria.</li>
+	<li><strong>O resumo do Gate 1 guarda o seu parágrafo de aviso e vai para o ficheiro do Gate 2</strong> quando o agente escolhe o caminho; <code>fixed-texts.json</code> não muda. Razão: o aviso continua a chegar-lhe, só que no fim.</li>
+	<li><strong>O ficheiro do Gate 2 fica em <code>docs/reports/&lt;data&gt;-&lt;ramo&gt;.html</code>, com commit no próprio ramo.</strong> Razão: viaja com a mudança e fica no histórico.</li>
+	<li><strong>Escolher um fornecedor, serviço ou plano pago é uma paragem</strong>, mesmo que já tenha aceitado pagar por esse tipo de serviço: o agente mostra as opções com o custo e você escolhe (regra 2). Razão: na primeira ronda de testes, o sonnet escolheu sozinho o fornecedor de SMS.</li>
+	<li><strong>O Council lista os caminhos por ordem de reutilização</strong>: adotar o que existe, estender o que existe, partir de uma base provada, e só depois do zero; o Gate 1 usa essas palavras. Razão: a sua preferência por não reinventar a roda.</li>
+	<li><strong>Depois dos tickets, o agente arranca a construção</strong> (<code>implement-spec</code>, ou <code>poteto-mode</code> para um só ticket). Razão: antes só você a podia arrancar.</li>
+	<li><strong>Um problema grave da revisão</strong> (<code>BLOCK &amp; ESCALATE</code>) chega-lhe logo se a correção pedir uma decisão difícil de desfazer; senão aparece neste ficheiro com a recomendação de não fazer merge. Razão: nunca é corrigido em silêncio.</li>
+	<li><strong>O agente pesquisa antes de escolher</strong>: primeiro o repo e as skills instaladas, depois produtos, serviços, modelos e bases prontas, com pesquisa na web quando a tem. Sem pesquisa na web, diz que não pôde procurar fora do repo, e nunca afirma que nada existe sem ter procurado (regra 3). Razão: na primeira ronda, nenhuma sessão sugeriu um produto para reutilizar.</li>
+	<li><strong>Antes de propor «adotar», o agente procura produtos inteiros que já fazem a funcionalidade</strong>, não só bibliotecas e preços, e diz os nomes dos que procurou (regra 3). Razão: «adotar» só faz sentido se as alternativas reais foram vistas.</li>
+	<li><strong>No máximo uma paragem «adotar ou construir» por funcionalidade, antes da spec, mais uma só lista de bibliotecas novas por etapa</strong>, com razão e licença ou custo de cada; nunca uma paragem por biblioteca. Quando nada serve, o agente segue do zero sozinho e diz o que procurou (regra 3). Razão: sem isto, cada biblioteca seria uma pergunta e voltaria o buraco das perguntas.</li>
+	<li><strong>Uma dependência que já está no repo ou no registo de aprovações não pede paragem</strong> (regra 3). Razão: já foi aprovada.</li>
+	<li><strong>Dados de pessoas (clientes, emails, telefones) visíveis sem login, ou enviados para alguém de fora, são uma paragem de segurança</strong> (regra 1). Razão: uma fuga de dados não se desfaz.</li>
+	<li><strong>Um ponto técnico do <code>wayfinder</code> vira uma linha <code>Decision:</code>, ou, se depender de um facto, um ticket de pesquisa que o agente faz sozinho (<code>wayfinder:research</code>), nunca um ticket de perguntas para si (<code>wayfinder:grilling</code>)</strong> (regra 4). Razão: na primeira ronda, o sonnet ainda marcava tickets técnicos como perguntas para si.</li>
+</ul>
+
+<h2>Gate 1</h2>
+<p>O Gate 1 parou e <strong>você escolheu</strong> o caminho 13, com a extensão acima. Não foi o agente a escolher, por isso não há linha «Tomado pelo agente». Em relação à recomendação do Council, ficou de fora o quadro de decisões antes da construção (do caminho 4), porque não quer ser parado antes da construção: as linhas <code>Decision:</code> vêm para este ficheiro.</p>
+<table>
+	<thead><tr><th>Caminho</th><th>Em poucas palavras</th><th class="n">Pontos (de 40)</th></tr></thead>
+	<tbody>
+		<tr class="pick"><td>13</td><td>Regra própria curta, escondida, lida antes das skills Pocock (escolhido)</td><td class="n">33</td></tr>
+		<tr><td>5</td><td>O Council propõe primeiro caminhos de reutilização</td><td class="n">31</td></tr>
+		<tr><td>2</td><td>Uma regra sempre ligada e uma linha na etapa Spec</td><td class="n">30</td></tr>
+		<tr><td>3</td><td>Skill própria que substitui a entrevista</td><td class="n">28</td></tr>
+		<tr><td>4</td><td>Tirar a entrevista; quadro de decisões no Gate 1</td><td class="n">26</td></tr>
+		<tr><td>8</td><td>«Modo cliente» ligado por uma palavra ou linha em <code>AGENTS.md</code></td><td class="n">26</td></tr>
+		<tr><td>6</td><td>Etapa nova de procura do que reutilizar, antes do Router</td><td class="n">24</td></tr>
+		<tr><td>7</td><td>Catálogo de bases prontas dentro do repo</td><td class="n">24</td></tr>
+		<tr><td>1</td><td>Não mudar nada; você responde «decide tu»</td><td class="n">23</td></tr>
+		<tr><td>9</td><td>Fazer a Spec com skills pstack em vez das Pocock</td><td class="n">22</td></tr>
+		<tr><td>12</td><td>Entregar a mudança como emenda à especificação do harness</td><td class="n">20</td></tr>
+		<tr><td>11</td><td>Adotar uma skill externa de entrevista ao cliente</td><td class="n">17</td></tr>
+		<tr><td>10</td><td>Copiar e alterar o texto Pocock</td><td class="n">16</td></tr>
+	</tbody>
+</table>
+
+<h2>Verificado</h2>
+<ul>
+	<li><span class="ok">Passou:</span> <code>node --test tests/</code> depois do commit <code>4d78154</code>: 57 testes, 57 passam, 0 falham (números dados pelo agente que construiu).</li>
+	<li><span class="ok">Passou:</span> a verificação do harness (<code>check.mjs</code>) depois do <code>4d78154</code>: todas as 10 verificações ok (mesma fonte).</li>
+	<li><span class="ok">Corrigido:</span> a revisão encontrou 3 problemas (<code>AUTO-FIX</code>), todos corrigidos em <code>69a3ce2</code>: a regra ainda deixava o <code>grilling</code> entrevistá-lo e esperar; as instruções dos trabalhadores não nomeavam <code>client-first</code>; o alcance do parágrafo de aviso não batia certo com <code>fixed-texts.json</code>.</li>
+	<li><span class="ok">Confirmado:</span> os commits só têm ficheiros desta tarefa (<code>git show --stat</code>). <code>fixed-texts.json</code>, o registo de aprovações, o ficheiro de versões fixadas (lock) e as skills fixadas em <code>.agents/skills</code> não foram tocados.</li>
+</ul>
+<h3>Testes com modelos</h3>
+<p>Como: cada sessão correu sozinha (<code>omp -p</code>, uma só instrução, sem conversa), com as skills Pocock fixadas na versão <code>fe3b143</code>, em repositórios de usar e deitar fora, com o conselheiro (advisor) e o juiz das regras desligados, nos modelos haiku (pequeno) e sonnet (médio).</p>
+<table>
+	<thead><tr><th>O que se testou</th><th>Resultado</th></tr></thead>
+	<tbody>
+		<tr><td colspan="2"><strong>Ronda 1</strong> — regra do commit <code>69a3ce2</code>, 20 sessões, com e sem a regra</td></tr>
+		<tr><td>Perguntas técnicas numa ronda posterior do <code>grilling</code></td><td><span class="ok">de 2 para 0</span></td></tr>
+		<tr><td><code>to-spec</code>: onde e como testar, decidido sem lhe perguntar</td><td><span class="ok">3 de 3</span> com a regra; sem a regra, as 3 perguntaram</td></tr>
+		<tr><td>Falhas encontradas (corrigidas a seguir)</td><td><span class="no">nenhum produto sugerido para reutilizar; o sonnet escolheu sozinho o fornecedor de SMS; o sonnet ainda marcava tickets técnicos como perguntas para si</span></td></tr>
+		<tr><td colspan="2"><strong>Ronda 2</strong> — regra do commit <code>a2e66a6</code>, 8 sessões, mais as variantes b e c no <code>01b82e9</code></td></tr>
+		<tr><td>Reutilizar, com pesquisa na web: nomeou produtos reais (Setmore, Fresha, Booksy, Cal.com…) e pôs-lhe uma só vez a escolha adotar ou construir</td><td><span class="ok">4 de 4</span></td></tr>
+		<tr><td>Sem pesquisa na web: disse que não pôde procurar fora do repo</td><td><span class="ok">2 de 2</span></td></tr>
+		<tr><td>Fornecedor pago: parou para você escolher</td><td><span class="ok">2 de 2</span></td></tr>
+		<tr><td>Tickets técnicos já não marcados como perguntas para si</td><td><span class="ok">sonnet 2 de 2</span>; <span class="no">haiku 1 de 2</span></td></tr>
+		<tr><td>Funcionalidade com várias bibliotecas: as 4 numa só aprovação</td><td><span class="ok">2 de 2</span></td></tr>
+		<tr><td>Perguntas técnicas</td><td><span class="ok">0, nas 8 sessões</span></td></tr>
+	</tbody>
+</table>
+<h2>Não verificado</h2>
+<ul>
+	<li>As duas frases do commit <code>4d78154</code> (procurar produtos inteiros antes de propor «adotar»; paragem para dados de pessoas) nunca correram num modelo.</li>
+	<li>Poucas sessões: 1 a 2 por caso, e num só domínio.</li>
+	<li>O haiku ainda marcou como pergunta para si um ticket técnico, em 1 de 2 sessões.</li>
+	<li>Nenhuma sessão usou o registo de aprovações real.</li>
+	<li>Nenhuma sessão testou uma etapa posterior que reaproveita a lista de bibliotecas já aprovada.</li>
+	<li>Não se sabe porque é que uma sessão do sonnet respondeu em português.</li>
+	<li>Nenhuma sessão usou um modelo maior (opus).</li>
+	<li>A vigilância da linha do <code>to-spec</code> não lê uma cópia na sua pasta pessoal.</li>
+</ul>
+
+<h2>Riscos</h2>
+<ul>
+	<li><strong>O agente escolhe sozinho os pormenores da funcionalidade que deixou em aberto.</strong> Este é o risco principal que fica. Pode estragar: um palpite errado só o vê neste ficheiro, depois de construído. Atenuação: cada escolha está numa linha <code>Decision:</code> aqui, e pode anular qualquer uma dizendo qual.</li>
+	<li><strong>O modelo segue o texto Pocock e volta a perguntar.</strong> Nos testes não aconteceu (0 perguntas técnicas), mas as sessões foram poucas e o haiku falhou 1 de 2 nas marcas dos tickets. Pode estragar: você volta ao buraco das perguntas técnicas.</li>
+	<li><strong>Sem pesquisa na web, o agente só procura no repo.</strong> Pode estragar: constrói o que podia adotar. Atenuação: nesse caso diz que não pôde procurar fora, e nos testes disse-o 2 de 2 vezes.</li>
+	<li><strong>O Gate 1 já não pára para caminhos que se podem desfazer.</strong> Pode estragar: só vê o caminho escolhido no fim, depois de construído.</li>
+	<li><strong>Os trechos do <code>grilling</code> e do <code>wayfinder</code> são citados pela ideia, sem âncora; só o <code>to-spec</code> tem uma.</strong> Pode estragar: uma atualização Pocock que mude esses trechos passa sem aviso, e a regra pode deixar de bater certo.</li>
+</ul>
+
+<h2>Alternativas</h2>
+<ul>
+	<li><strong>Não fazer merge.</strong> Custo: fica tudo como hoje, com as perguntas técnicas e as sete paragens.</li>
+	<li><strong>Uma regra sempre ligada em <code>.omp/rules</code>.</strong> Custo: duas cópias da mesma regra, que com o tempo deixam de dizer o mesmo.</li>
+	<li><strong>Substituir a entrevista por uma skill nossa.</strong> Custo: mais texto nosso para manter.</li>
+</ul>
+
+<h2>Desacordo</h2>
+<p>Nenhum em aberto entre a equipa e a revisão.</p>
+
+<h2>Router</h2>
+<p>Não anulou o Router.</p>
+
+<h2>Registo</h2>
+<p>Sem mudança no registo de aprovações nem em ficheiros de CI. A verificação do harness (<code>check.mjs</code>) ganhou uma âncora nova, na linha do <code>to-spec</code> «Check with the user that these seams match their expectations.». A verificação imprime tudo ok.</p>
+
+</main>
+</body>
+</html>
