@@ -159,7 +159,7 @@ test("setup in an empty repo, then a fresh clone, then verify print a clean stat
 	assertClean(verify);
 	assert.match(verify.output, new RegExp(`^harness commit: ${harnessCommit}$`, "m"));
 	assert.match(verify.output, new RegExp(`^pin ${PSTACK}: ${pstackCommit}, tag none, pinned \\d{4}-\\d\\d-\\d\\d, upstream not checked$`, "m"));
-	assert.match(verify.output, /^names: 3 of 3 pinned installed, 5 of our own;/m);
+	assert.match(verify.output, /^names: 3 of 3 pinned installed, 6 of our own;/m);
 	assert.match(verify.output, /^guards: .*hook path NOT set \(run setup on this machine\); CI file \.github\/workflows\/harness-check\.yml; host steps open$/m);
 	assert.match(verify.output, /^vault: no vault$/m);
 	assert.match(verify.output, /^model run: /m);
