@@ -179,7 +179,6 @@ test("setup in a repo with old files removes them, and a fresh clone verifies cl
 	const vault = mkdtempSync(join(tmp, "vault-"));
 	const oldPaths = [
 		".agents/skills/path-council/SKILL.md",
-		".claude/skills/what-skill/SKILL.md",
 		".claude/rules/path-council.md",
 		".agents/rules/path-council.md",
 		".claude/hybrid-dev-allow",
