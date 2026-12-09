@@ -199,11 +199,11 @@ When Gate 1 stops:
 When it does not stop:
 
 1. Take the recommendation. Write `Decision:` under `## Middle` of the task project note, and under it `Taken by the agent: <why it is reversible>`.
-2. Keep the summary: it goes into the Gate 2 file at the end of the feature. Do not stop the user for it.
+2. Keep the summary with its guard paragraph: it goes into the Gate 2 file at the end of the feature. Do not stop the user for it.
 
 Then, in both cases:
 
-1. Start workers for the decided path and answer their questions. Do not do the work yourself.
+1. Start workers for the decided path and answer their questions. Do not do the work yourself. When the work has a Spec or Tickets stage, begin each worker brief with `Read skill://client-first first.`
 2. Gate 1 gives no other permission. Confirmation of destructive commands, the release gate and plan mode stay as they are.
 3. Report the outcome and the name of the task project note. When the user started the session, report to the user. When another manager started it, write one comment on the department ticket.
 

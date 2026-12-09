@@ -144,5 +144,5 @@ Use `skill://shipping-and-launch` for the checklist behind it. Low-severity find
 `fixed-texts.json` holds three texts. Quote them and never reword them.
 
 - `sessionProbe`: the probe a session runs once at its start.
-- `gate1Guards`: the guard paragraph of a Gate 1 summary that stops for the user.
+- `gate1Guards`: the guard paragraph of the Gate 1 summary.
 - `squadLastLine`: the last line of a Squad's final answer.
