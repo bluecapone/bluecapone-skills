@@ -43,6 +43,14 @@
       "strict": false,
       "skills": ["./skills/long-term-effect"],
       "category": "development"
+    },
+    {
+      "name": "ai-strategy",
+      "description": "Simao's AI strategy as agent rules: role roster and omp model picks, escalation after two failed checks, the Jev Gate, and the one-way-door council, with an installer for the always-on rule.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/ai-strategy"],
+      "category": "development"
     }
   ]
 }

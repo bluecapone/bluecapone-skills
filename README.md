@@ -146,6 +146,25 @@ missing, run `bash skills/long-term-effect/scripts/install.sh`. It needs
 missing, then copies the rule to `~/.claude/rules/` and `~/.omp/agent/rules/`.
 Run it again after the skill changes.
 
+### ai-strategy
+
+Turns Simao's [AI Strategy page](https://bluecap.one/ai-strategy/) into rules
+an agent follows: which role does a job and on which omp model, escalation
+after two failed checks, the Jev Gate on worker output, and the council for
+one-way doors. Its installer copies the skill and an always-on rule for Claude
+Code and oh-my-pi.
+
+- [`skills/ai-strategy/SKILL.md`](skills/ai-strategy/SKILL.md): roles, escalation, the Gate and the council
+- [`skills/ai-strategy/rule.md`](skills/ai-strategy/rule.md): the always-on rule
+- [`skills/ai-strategy/scripts/install.sh`](skills/ai-strategy/scripts/install.sh): the installer
+
+Setup: run `bash skills/ai-strategy/scripts/install.sh --check` to see what is
+installed and what is missing; it changes nothing. When something is missing,
+run `bash skills/ai-strategy/scripts/install.sh`. It needs only `bash` and
+copies the skill to `~/.claude/skills/` and the rule to `~/.claude/rules/` and
+`~/.omp/agent/rules/`. A target that is a link (nix-managed) or read-only is
+reported as `blocked`: add the rule to your dotfiles repo instead.
+
 ## Quality checks
 
 ```bash
