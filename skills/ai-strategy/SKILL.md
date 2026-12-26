@@ -17,12 +17,12 @@ Roles are the durable idea; the model column is who fills the seat today. Role r
 
 | Role | omp role or agent | Model today | Does | Never |
 |---|---|---|---|---|
-| Planner | agent `planner` on `@panel_fable` (spawned only for huge work or one-way doors; the `plan` role stays Opus) | Claude Fable | Plans huge work and decisions that are hard to undo | Writes production code |
-| Orchestrator | the main session (`default` role) | Claude Opus | Plans medium work, hands each job to the cheapest role that should pass, supervises, runs the Gate, calls the council | Does the work itself |
+| Planner | `plan` role (plan mode) | Claude Fable | Writes every plan, medium and huge, including decisions that are hard to undo | Writes production code |
+| Orchestrator | the main session (`default` role) | Claude Opus | Sizes the change, hands each job to the cheapest role that should pass, supervises, runs the Gate, calls the council | Does the work itself |
 | Good Worker | `good_worker` role | Claude Sonnet | Building and research, the default | Decides anything hard to undo; escalates instead |
 | Tiny Worker | `@tiny` / `@smol` | Claude Haiku | Mechanical jobs: commit messages, scouting, summaries | Decides anything hard to undo; escalates instead |
 | Gate | `judge` role | TypeSafe `jev-latest` (fallback `@tiny`/`@smol`, which counts as "not checked") | Fast yes/no: does the output prove the job is done? | Writes or fixes anything |
-| Council proposers | Opus, Sonnet, and new role `panel_gpt` | Claude Opus, Claude Sonnet, GPT (`openrouter/openai/gpt-5.6-sol`; fallback `openrouter/x-ai/grok-4.7`) | Each writes one proposal alone | See the council rules |
+| Council proposers | Opus, Sonnet, and role `panel_gpt` | Claude Opus, Claude Sonnet, GPT (`openai-codex/gpt-6.1-sol:high`, Simao's ChatGPT plan) | Each writes one proposal alone | See the council rules |
 | Council judge | `panel_gemini` | Gemini (`antigravity-cli/gemini-4-neon`) | Blind pick between proposals, or calls a fork | Proposes, writes or fixes anything |
 
 Roles get a different model only where the job differs in kind. Everything else is the same model family with more or less thinking time. On huge work Fable replaces Opus as a proposer, so there are always three.
@@ -32,8 +32,8 @@ Roles get a different model only where the job differs in kind. Everything else 
 Size first, before any process starts:
 
 - Small: one shot. No questions, no plan.
-- Medium: one grilling round. Each question carries a recommended answer; Simao picks, agents build. The Orchestrator plans.
-- Huge: a wayfinder, worked ticket by ticket. The Planner plans.
+- Medium: one grilling round. Each question carries a recommended answer; Simao picks, agents build. The Planner writes the plan.
+- Huge: a wayfinder, worked ticket by ticket. The Planner writes the plan.
 
 Running the huge process on a small change is the main source of AI overhead.
 
@@ -138,6 +138,7 @@ To update this skill, pull the `bluecapone-skills` clone and run the `install.sh
 
 - The rule is one file for two harnesses. oh-my-pi reads `alwaysApply`; Claude Code loads every file in `~/.claude/rules` and ignores that key.
 - On machines where `~/.claude/rules` or `~/.omp/agent/rules` are nix-managed links, the rule must be added to the dotfiles repo (`rules/ai-strategy.md`, a copy of `rule.md`). `install.sh` reports those targets as `blocked` and never writes through the link.
-- This skill names roles but does not set them. The `planner` agent, the `panel_gpt` role and its Grok fallback are omp config in the dotfiles repo.
+- This skill names roles but does not set them. The `plan`, `panel_gpt` and `judge` roles are omp config in the dotfiles repo.
+- omp does not fall back when Codex returns `usage_limit_reached`: it retries Codex and stops. If `panel_gpt` fails that way, the Orchestrator runs the proposer on `openrouter/openai/gpt-5.6-sol` (then `openrouter/x-ai/grok-4.7`) by hand. `gpt-6.2-sol` is not on the Plus plan; keep `gpt-6.1-sol`.
 - The OpenRouter Jev models (`~typesafe/jev-latest`) do not work as the omp `judge` role (no key path for judge calls), so there is no second Jev route. When TypeSafe is down, every Gate result is "not checked".
 - The Gate runs in omp only. Claude Code has no Jev hook, so there the Orchestrator proves each job by running the work.
