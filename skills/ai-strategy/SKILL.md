@@ -92,7 +92,7 @@ A one-way door is a decision that is hard to undo. Only the Orchestrator calls t
 1. The Orchestrator states in one line what cannot be undone.
 2. Three proposers write alone, without seeing each other: Opus, Sonnet and `panel_fable`.
 3. Before the verdict is visible, the Orchestrator logs its own pick among the three, with one line of reasoning. This is the trial log.
-4. `panel_gemini` judges blind, without knowing who wrote what, and either picks one proposal or calls a fork and states the strongest dissent. The judge never comes from the same vendor as any proposer in the meeting, so it never falls back to Claude. If Gemini is down, omp's fallback chain for it (DeepSeek through OpenRouter on Fedora) judges instead. With no judge available, the decision goes to Simao.
+4. `panel_gemini` judges blind, without knowing who wrote what, and either picks one proposal or calls a fork and states the strongest dissent. The judge never comes from the same vendor as any proposer in the meeting, so it never falls back to Claude. If Gemini is down, the decision goes to Simao: council spawns use a per-call model, and omp never falls back for those.
 5. A clear pick goes ahead. A fork goes to Simao as numbered grilling questions, each with a recommended answer. If the proposals share nothing, the brief was badly framed: reword it once, and if the council still splits, ask Simao. No voting.
 6. Cap: 3 proposers, 1 judge and at most 1 reframe, so at most 8 agent runs per meeting.
 
