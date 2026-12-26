@@ -23,7 +23,7 @@ Roles are the durable idea; the model column is who fills the seat today. Role r
 | Tiny Worker | `@tiny` / `@smol` | Claude Haiku | Mechanical jobs: commit messages, scouting, summaries | Decides anything hard to undo; escalates instead |
 | Gate | `judge` role | TypeSafe `jev-latest` (fallback `@tiny`/`@smol`, which counts as "not checked") | Fast yes/no: does the output prove the job is done? | Writes or fixes anything |
 | Council proposers | Opus, Sonnet, and role `panel_fable` | Claude Opus, Claude Sonnet, Claude Fable | Each writes one proposal alone | See the council rules |
-| Council judge | `panel_gemini` | Gemini (`antigravity-cli/gemini-4-neon`) | Blind pick between proposals, or calls a fork | Proposes, writes or fixes anything |
+| Council judge | `omp -p` CLI call, no role | GPT (`openai-codex/gpt-6.1-sol:high`, Simao's ChatGPT plan) | Blind pick between proposals, or calls a fork | Proposes, writes or fixes anything |
 
 Roles get a different model only where the job differs in kind. Everything else is the same model family with more or less thinking time. Use the roles already in omp config; never add a role for one job.
 
@@ -92,11 +92,11 @@ A one-way door is a decision that is hard to undo. Only the Orchestrator calls t
 1. The Orchestrator states in one line what cannot be undone.
 2. Three proposers write alone, without seeing each other: Opus, Sonnet and `panel_fable`.
 3. Before the verdict is visible, the Orchestrator logs its own pick among the three, with one line of reasoning. This is the trial log.
-4. `panel_gemini` judges blind, without knowing who wrote what, and either picks one proposal or calls a fork and states the strongest dissent. The judge never comes from the same vendor as any proposer in the meeting, so it never falls back to Claude. If Gemini is down, the decision goes to Simao: council spawns use a per-call model, and omp never falls back for those.
+4. GPT judges blind, without knowing who wrote what, and either picks one proposal or calls a fork and states the strongest dissent. The judge never comes from the same vendor as any proposer in the meeting, so it never falls back to Claude. The Orchestrator runs it as one CLI call, not a task spawn (no role grants GPT, and none is added): `omp -p --no-session --no-tools --no-skills --no-rules --no-context-files --model openai-codex/gpt-6.1-sol:high "<brief and anonymized proposals>"`. If GPT is down or out of quota, the decision goes to Simao.
 5. A clear pick goes ahead. A fork goes to Simao as numbered grilling questions, each with a recommended answer. If the proposals share nothing, the brief was badly framed: reword it once, and if the council still splits, ask Simao. No voting.
 6. Cap: 3 proposers, 1 judge and at most 1 reframe, so at most 8 agent runs per meeting.
 
-Trial: each meeting logs one line: did the judge pick differently from the Orchestrator, was it a fork, and the Jev version. After 10 meetings `/retro` reads the log. If the judge almost always agrees with the Orchestrator, drop the council: one-way doors then get one Gemini review of the Orchestrator's plan, plus proof.
+Trial: each meeting logs one line: did the judge pick differently from the Orchestrator, was it a fork, and the Jev version. After 10 meetings `/retro` reads the log. If the judge almost always agrees with the Orchestrator, drop the council: one-way doors then get one GPT review of the Orchestrator's plan, plus proof.
 
 Doubt on a reversible decision: no council. One fresh-context reviewer pokes holes for up to 3 rounds (Osmani's doubt loop). If doubt remains, go ahead anyway and log the doubt for `/retro`. This never escalates to the council.
 
@@ -138,7 +138,7 @@ To update this skill, pull the `bluecapone-skills` clone and run the `install.sh
 
 - The rule is one file for two harnesses. oh-my-pi reads `alwaysApply`; Claude Code loads every file in `~/.claude/rules` and ignores that key.
 - On machines where `~/.claude/rules` or `~/.omp/agent/rules` are nix-managed links, the rule must be added to the dotfiles repo (`rules/ai-strategy.md`, a copy of `rule.md`). `install.sh` reports those targets as `blocked` and never writes through the link.
-- This skill names roles but does not set them. The `plan`, `good_worker`, `panel_fable`, `panel_gemini` and `judge` roles are omp config in the dotfiles repo.
-- The three proposers are all Claude, so the council's spread comes from three model sizes, not three vendors. The blind Gemini judge is the outside view.
+- This skill names roles but does not set them. The `plan`, `good_worker`, `panel_fable` and `judge` roles are omp config in the dotfiles repo. Gemini doesn't run in omp, so no role uses it.
+- The three proposers are all Claude, so the council's spread comes from three model sizes, not three vendors. The blind GPT judge is the outside view. It runs on Simao's ChatGPT plan: `gpt-6.2-sol` returned `usage_limit_reached` on 2026-12-26 while `gpt-6.1-sol` answered, and omp doesn't fall back when Codex hits a usage limit.
 - The OpenRouter Jev models (`~typesafe/jev-latest`) do not work as the omp `judge` role (no key path for judge calls), so there is no second Jev route. When TypeSafe is down, every Gate result is "not checked".
 - The Gate runs in omp only. Claude Code has no Jev hook, so there the Orchestrator proves each job by running the work.
