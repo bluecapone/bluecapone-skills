@@ -1,6 +1,6 @@
 ---
 name: ai-strategy
-description: Simao's AI strategy as rules an agent follows: which role (Planner, Orchestrator, Good Worker, Tiny Worker, Gate, Judge) does a job and on which omp model, when a job escalates, how to gate worker output with Jev, and when the council meets. Use when delegating work, picking a model role, deciding escalation, judging worker output, facing a one-way-door decision, or setting up a machine for the ai-strategy rule.
+description: Simao's AI strategy as rules an agent follows: which role (Planner, Orchestrator, Good Worker, Tiny Worker, Gate, Judge) does a job and on which omp model, when a job escalates, how to gate worker output with Jev, when the council meets, and the default stack and reuse-first search. Use when delegating work, picking a model role, deciding escalation, judging worker output, facing a one-way-door decision, picking a stack for a new project, or setting up a machine for the ai-strategy rule.
 ---
 
 # AI strategy
@@ -99,6 +99,25 @@ A one-way door is a decision that is hard to undo. Only the Orchestrator calls t
 Trial: each meeting logs one line: did the judge pick differently from the Orchestrator, was it a fork, and the Jev version. After 10 meetings `/retro` reads the log. If the judge almost always agrees with the Orchestrator, drop the council: one-way doors then get one GPT review of the Orchestrator's plan, plus proof.
 
 Doubt on a reversible decision: no council. One fresh-context reviewer pokes holes for up to 3 rounds (Osmani's doubt loop). If doubt remains, go ahead anyway and log the doubt for `/retro`. This never escalates to the council.
+
+## Stack and reuse
+
+Reuse before build. Every medium or huge change starts with a search for what already exists: open-source projects, libraries, managed services and existing skills. Report one of three results: one solution fits, several combine into the goal, or one serves as a base. That result is the first option in the grilling round, and only the gap gets built. Small changes skip the search. Reuse means components and products; the "no dependency for a few lines" rule still holds for small helpers.
+
+Reuse beats the stack: a mature, maintained solution wins even if it uses another language or database. The defaults below only break ties between otherwise equal options.
+
+Defaults for new projects. An existing project keeps its stack. Leaving a default needs a one-line reason in the plan.
+
+| Area | Default | When |
+|---|---|---|
+| Language | TypeScript | Web, frontend and backend |
+| Language | Go | Services, CLIs, infra tools |
+| Language | Rust | Performance or memory safety is critical |
+| Language | Python | Data, AI/ML, scripts |
+| Database | PostgreSQL | Most projects; any other database needs a reason |
+| Database | SQLite | Local or single-user tools (no server to run) |
+| Cloud | Serverless: managed, pay-per-use, scales to zero | Database (serverless Postgres) and storage (object storage). Not when the load is steady and always on and a fixed server costs less. No vendor is named. |
+| Architecture | Modular monolith | One deployable unit; module boundaries enforced by tooling (import rules, package visibility, a lint check), not by convention. Split a module out only when it must deploy, scale or run in an isolated process on its own. |
 
 ## Related skills
 
