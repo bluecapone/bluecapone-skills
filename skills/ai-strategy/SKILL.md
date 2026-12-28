@@ -17,15 +17,15 @@ Roles are the durable idea; the model column is who fills the seat today. Role r
 
 | Role | omp role or agent | Model today | Does | Never |
 |---|---|---|---|---|
-| Planner | `plan` role (plan mode) | Claude Fable | Writes every plan, medium and huge, including decisions that are hard to undo | Writes production code |
+| Planner | `plan` role (plan mode) | Claude Fable | Writes every plan, medium and huge | Writes production code |
 | Orchestrator | the main session (`default` role) | Claude Opus | Sizes the change, hands each job to the cheapest role that should pass, supervises, runs the Gate, calls the council | Does the work itself |
 | Good Worker | `good_worker` role | Claude Sonnet | Building and research, the default | Decides anything hard to undo; escalates instead |
 | Tiny Worker | `@tiny` / `@smol` | Claude Haiku | Mechanical jobs: commit messages, scouting, summaries | Decides anything hard to undo; escalates instead |
 | Gate | `judge` role | TypeSafe `jev-latest` (fallback `@tiny`/`@smol`, which counts as "not checked") | Fast yes/no: does the output prove the job is done? | Writes or fixes anything |
-| Council proposers | Opus, Sonnet, and role `panel_fable` | Claude Opus, Claude Sonnet, Claude Fable | Each writes one proposal alone | See the council rules |
-| Council judge | `omp -p` CLI call, no role | GPT (`openai-codex/gpt-6.1-sol:high`, Simao's ChatGPT plan) | Blind pick between proposals, or calls a fork | Proposes, writes or fixes anything |
+| Arena runners | `pstack-worker` with a per-call model from the `panel_fable`, `panel_astra` and `panel_neon` roles | Claude Fable, GPT Astra (`openai-codex/gpt-6.3-astra`), Gemini Neon (`antigravity-cli/gemini-4-neon`) | Each does the arena task alone, in its own worktree | Sees the other runners' work |
+| Arena judge | read-only `pstack-worker` with a per-call model | Gemini Neon, then GPT Astra; never Claude | Scores the candidates against the rubric and recommends a base | Picks; the Orchestrator picks |
 
-Roles get a different model only where the job differs in kind. Everything else is the same model family with more or less thinking time. Use the roles already in omp config; never add a role for one job.
+Roles get a different model only where the job differs in kind. Everything else is the same model family with more or less thinking time. Use the roles already in omp config; never add a role for one job. The one exception is `panel_astra` and `panel_neon`: omp spawns a per-call model only when a role routes to it, so these two roles exist so arena can use Astra and Neon.
 
 ## Size the change
 
@@ -56,7 +56,7 @@ The Orchestrator runs one Gate check on every worker result, through eval `judge
 4. If the model is not `typesafe/jev-*`, every result of the batch is "not checked": neither pass nor fail. The Orchestrator proves the job by running the work itself (tests, run, screenshot). Haiku answers never count.
 5. If the model is Jev, a yes-probability below 0.7 is a failed check; 0.7 or above passes. An item that errored is "not checked".
 6. Only Gate failures and red tests count toward the "2 failed checks" rule.
-7. Log the Jev version from `status()["model"]` in the council trial log, because `jev-latest` can move.
+7. Log the Jev version from `status()["model"]` next to the result, because `jev-latest` can move.
 
 ```python
 # Tested in omp eval: a clear proof scored 0.96, a bare claim 0.11.
@@ -83,22 +83,27 @@ for key in states:
         print(key, "pass" if p >= 0.7 else "FAIL", p)
 ```
 
-## The Council
+## Arena and the council
 
-Most decisions are two-way doors: if wrong, they get fixed next week. Those go ahead with no council.
+Arena is pstack's `arena` skill (`skill://arena` in omp; pinned in `bluecapone-skills/skills-lock.json`), used as it is. Read it first. Arena stays unedited, so pstack updates still arrive. Only the model picks and two tweaks below are Simao's.
 
-A one-way door is a decision that is hard to undo. Only the Orchestrator calls the council, or Simao by hand, and never for routine details.
+Models come from the `arena runners` and `arena cross-judge pool` lines of `~/.cursor/rules/pstack-models.mdc` (nix-config `dotfiles/cursor/rules/`):
 
-1. The Orchestrator states in one line what cannot be undone.
-2. Three proposers write alone, without seeing each other: Opus, Sonnet and `panel_fable`.
-3. Before the verdict is visible, the Orchestrator logs its own pick among the three, with one line of reasoning. This is the trial log.
-4. GPT judges blind, without knowing who wrote what, and either picks one proposal or calls a fork and states the strongest dissent. The judge never comes from the same vendor as any proposer in the meeting, so it never falls back to Claude. The Orchestrator runs it as one CLI call, not a task spawn (no role grants GPT, and none is added): `omp -p --no-session --no-tools --no-skills --no-rules --no-context-files --model openai-codex/gpt-6.1-sol:high "<brief and anonymized proposals>"`. If GPT is down or out of quota, the decision goes to Simao.
-5. A clear pick goes ahead. A fork goes to Simao as numbered grilling questions, each with a recommended answer. If the proposals share nothing, the brief was badly framed: reword it once, and if the council still splits, ask Simao. No voting.
-6. Cap: 3 proposers, 1 judge and at most 1 reframe, so at most 8 agent runs per meeting.
+- Runners: Fable, Astra and Neon at medium effort, one per company. The Orchestrator (Opus) is the parent.
+- Judge: arena's own rule, never the parent's company (Fable counts as Claude). Neon first, then Astra.
 
-Trial: each meeting logs one line: did the judge pick differently from the Orchestrator, was it a fork, and the Jev version. After 10 meetings `/retro` reads the log. If the judge almost always agrees with the Orchestrator, drop the council: one-way doors then get one GPT review of the Orchestrator's plan, plus proof.
+Always use the full `provider/model` id: `gemini-4-neon` also exists under `google`, which fails with 402.
 
-Doubt on a reversible decision: no council. One fresh-context reviewer pokes holes for up to 3 rounds (Osmani's doubt loop). If doubt remains, go ahead anyway and log the doubt for `/retro`. This never escalates to the council.
+When arena runs: arena's own triggers (features where the code could take several shapes, `architect`, `/arena`), plus every one-way door. A one-way door is a decision that is hard to undo; an arena held for one is called a **council**. Only the Orchestrator calls a council, or Simao by hand, and never for routine details. Most decisions are two-way doors: if wrong, they get fixed next week. Those go ahead with no council.
+
+The task decides what the runners make, as in arena: working code for a feature, a design or plan for a design question.
+
+Simao's two tweaks:
+
+1. Reuse first. The brief asks each runner to look for what already exists before it builds: adopt it, extend it, start from a proven base, and only then build from scratch.
+2. Jev at the end. Arena's verify step also runs the Gate on the synthesized result, with the rubric as the acceptance line.
+
+Doubt on a reversible decision: no council. One fresh-context reviewer pokes holes for up to 3 rounds (Osmani's doubt loop). If doubt remains, go ahead anyway and log the doubt for `/retro`. This never escalates to a council.
 
 ## Stack and reuse
 
@@ -157,7 +162,9 @@ To update this skill, pull the `bluecapone-skills` clone and run the `install.sh
 
 - The rule is one file for two harnesses. oh-my-pi reads `alwaysApply`; Claude Code loads every file in `~/.claude/rules` and ignores that key.
 - On machines where `~/.claude/rules` or `~/.omp/agent/rules` are nix-managed links, the rule must be added to the dotfiles repo (`rules/ai-strategy.md`, a copy of `rule.md`). `install.sh` reports those targets as `blocked` and never writes through the link.
-- This skill names roles but does not set them. The `plan`, `good_worker`, `panel_fable` and `judge` roles are omp config in the dotfiles repo. Gemini doesn't run in omp, so no role uses it.
-- The three proposers are all Claude, so the council's spread comes from three model sizes, not three vendors. The blind GPT judge is the outside view. It runs on Simao's ChatGPT plan: `gpt-6.2-sol` returned `usage_limit_reached` on 2026-12-26 while `gpt-6.1-sol` answered, and omp doesn't fall back when Codex hits a usage limit.
+- This skill names roles but does not set them. The `plan`, `good_worker`, `panel_fable`, `panel_astra`, `panel_neon` and `judge` roles are omp config in the dotfiles repo. Gemini runs in omp only through `antigravity-cli` (the Google API has no credit and the Gemini CLI crashes).
+- Astra runs on Simao's ChatGPT plan and Neon on Antigravity, and every arena (features included) draws on both. omp doesn't fall back when one hits a usage limit; arena drops the seat and keeps at least two runners.
+- The judge is also a runner. Arena's labels reduce, but don't remove, its pull toward its own work.
+- Claude Code can't run Astra or Neon. Its copy of the models file (`~/.claude/rules/pstack-models.md`) stays Claude-only, so arena there is a Claude-only bakeoff, not a council.
 - The OpenRouter Jev models (`~typesafe/jev-latest`) do not work as the omp `judge` role (no key path for judge calls), so there is no second Jev route. When TypeSafe is down, every Gate result is "not checked".
 - The Gate runs in omp only. Claude Code has no Jev hook, so there the Orchestrator proves each job by running the work.
